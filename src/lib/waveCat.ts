@@ -35,7 +35,7 @@ export function ramp(t: number, start: number, end: number) {
   return x * x * (3 - 2 * x);
 }
 
-function ease(t: number, keys: [number, number][]) {
+export function ease(t: number, keys: [number, number][]) {
   for (let i = 1; i < keys.length; i++) {
     const [end, target] = keys[i];
     if (t <= end) {

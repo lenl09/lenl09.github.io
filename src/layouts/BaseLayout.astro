@@ -1,6 +1,7 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
 import WaveCat from "../components/WaveCat.astro";
+import CatBox from "../components/CatBox.astro";
 import { ViewTransitions } from "astro:transitions";
 import { getProfile } from "../lib/content";
 import "../modes/academic.css";
@@ -46,6 +47,9 @@ const showBackgroundCat = false;
         <span>© {new Date().getFullYear()} {name}</span>
         <a href="#main">Back to top ↑</a>
       </footer>
+    </div>
+    <div class="cat-corner" transition:persist="cat-box" transition:animate="none">
+      <CatBox />
     </div>
   </body>
 </html>

@@ -1,7 +1,7 @@
 ---
 name: Luong Ha Tri Nhan
 nickname: Len
-nameTooltip: "In English my full name is Nhan H.T. Luong."
+nameTooltip: "English: Nhan H.T. Luong"
 position: CS PhD Student
 institution: University of Toronto
 portrait: /headshot_dcs_portrait_small.jpg

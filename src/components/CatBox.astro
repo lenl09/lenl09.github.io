@@ -1,0 +1,336 @@
+<button type="button" class="cat-box" aria-label="Schrödinger’s cat box"
+  aria-expanded="false" data-state="closed">
+  <svg viewBox="18 0 76 60" aria-hidden="true" fill="var(--fur)"
+    stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+      <!-- The logo's rounded ears and two white eyes, centered on the face. -->
+      <path id="box-face" d="M-14 1C-14-4-13-14-10-14C-8-14-6-10-5-9Q-1-10 4-9C6-11 8-14 9-14C12-14 13-3 13 1C13 8 7 11 0 11S-14 8-14 1Z"/>
+      <g id="box-eyes" fill="var(--face)"><circle cx="-5" r="2"/><circle cx="5" r="2"/></g>
+      <clipPath id="above-rim"><rect y="-150" width="112" height="168"/></clipPath>
+    </defs>
+
+    <g fill="var(--paper)" stroke="var(--water)" stroke-width="4.5">
+      <path d="M23 20L30 6H82L89 20"/>
+      <path d="M23 20H89L86 48Q85 55 78 55H34Q27 55 26 48Z"/>
+      <g class="lid">
+        <path class="panel" d="M30 6H82L89 20H23Z"/>
+        <path class="tape" d="M51 6H61L63 26L59 23L56 26L53 23L49 26Z"
+          stroke="none" fill="var(--water)"/>
+      </g>
+    </g>
+    <g class="wriggle" fill="none" stroke="var(--water)" stroke-width="3.2">
+      <path d="M15 14Q8 24 14 35M7 16Q2 23 5 30"/>
+      <path d="M97 14Q104 24 98 35M105 16Q110 23 107 30"/>
+    </g>
+
+    <!-- The sleeping cat rests its chin over the front edge. -->
+    <g class="sleeper">
+      <path class="back" d="M33 17C35 9 46 5 51 1C63-8 82-1 82 14C82 22 75 23 62 23H43Q33 23 33 17Z"/>
+      <path d="M76 11Q73 18 55 16" fill="none" stroke="var(--face)" stroke-width="2.2"/>
+      <g transform="translate(42 10) rotate(-9) scale(1.2)">
+        <use href="#box-face"/>
+        <path d="M-8 0Q-5 4-2 0M2 0Q5 4 8 0" fill="none" stroke="var(--face)" stroke-width="2.2"/>
+      </g>
+      <g class="snooze" stroke="var(--water)" stroke-width="2.5" fill="none">
+        <path d="M87-5H92L87 1H92M96-14H103L96-6H103"/>
+      </g>
+    </g>
+
+    <g clip-path="url(#above-rim)">
+      <g class="cat-ghost" opacity="0" fill="var(--face)" stroke="var(--water)" stroke-width="3">
+        <path class="wisp"/>
+        <g transform="scale(1.2)" stroke-width="2.7">
+          <use href="#box-face"/>
+          <path d="M-8-2L-3 3M-8 3L-3-2M2-2L7 3M2 3L7-2" fill="none" stroke-width="2.2"/>
+        </g>
+      </g>
+      <g class="visitor">
+        <path d="M37 34Q37-1 56-1T75 34Z"/>
+        <g transform="translate(56 -3) scale(1.6)">
+          <use href="#box-face"/>
+          <use class="blink" href="#box-eyes"/>
+        </g>
+        <path class="rays" d="M21-9L15-13M21-2L13-2M91-9L97-13M91-2L99-2"
+          fill="none" stroke="var(--water)" stroke-width="3.5"/>
+      </g>
+    </g>
+
+    <g transform="translate(45 40) scale(.83)">
+      <use href="#box-face"/><use href="#box-eyes"/>
+    </g>
+    <path d="M63 33C63 26 75 26 75 33C75 38 69 37 69 40"
+      fill="none" stroke="var(--fur)" stroke-width="4"/>
+    <circle cx="69" cy="46" r="2.3"/>
+    <g class="paws">
+      <rect x="33" y="13" width="12" height="12" rx="6"/>
+      <rect x="67" y="13" width="12" height="12" rx="6"/>
+    </g>
+  </svg>
+</button>
+<span class="sr-only" role="status"></span>
+
+<script>
+  import { ease, ramp } from "../lib/waveCat";
+
+  function wispPath(t: number, sway: number) {
+    // The ripple travels from the shoulders to the tip, trailing the head's turns.
+    const phase = t * 4.1 * Math.PI + .6;
+    const trail = 4 * Math.cos(sway - .7);
+    const waist = 3 * Math.sin(phase);
+    const bend = 6 * Math.sin(phase - 1.5) + trail * .4;
+    const curl = 9 * Math.sin(phase - 3) + trail * .75;
+    const flick = Math.sin(phase - 4.3);
+    const tip = 12 * flick + trail;
+
+    // Meet at the midpoints of adjacent controls so both edges stay smooth.
+    const upper = (waist + bend) / 2;
+    const lower = (bend + curl) / 2;
+    return `M-9 5C-10 10-19 11-16 16Q-14 20-9 16
+      C-9 20 ${waist - 8} 21 ${upper - 6.5} 25
+      Q${bend - 5} 29 ${lower - 3.5} 32
+      Q${curl - 2} 35 ${tip} ${41 - 4 * flick * flick}
+      Q${curl + 2} 35 ${lower + 3.5} 32
+      Q${bend + 5} 29 ${upper + 6.5} 25
+      C${waist + 8} 21 9 20 9 16Q14 20 16 16C19 11 10 10 9 5Z`;
+  }
+
+  function setupBox(box: HTMLButtonElement) {
+    const result = box.nextElementSibling!;
+    const panel = box.querySelector<SVGPathElement>(".panel")!;
+    const tape = box.querySelector<SVGPathElement>(".tape")!;
+    const ghost = box.querySelector<SVGGElement>(".cat-ghost")!;
+    const wisp = box.querySelector<SVGPathElement>(".wisp")!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    // Only manual reveals consume the alternating sequence. Astro keeps it across pages.
+    const firstAsleep = Math.random() >= .8;
+    const intro = [firstAsleep, !firstAsleep, firstAsleep];
+    let hovering = false;
+    let timer: number | undefined;
+    let frame = 0;
+    let flight = 0;
+    let opening = 0;
+
+    function releaseGhost() {
+      if (reduced.matches) return;
+      cancelAnimationFrame(flight);
+      const start = performance.now() + 130; // Give the hinged lid time to clear the rim.
+      function glide(now: number) {
+        const t = Math.max(0, (now - start) / 1100);
+        if (t >= 1 || reduced.matches || (t < .12 && box.dataset.state !== "empty")) {
+          ghost.setAttribute("opacity", "0");
+          return;
+        }
+        const sway = t * 2.2 * Math.PI;
+        const x = 56 - 18 * t - 12 * Math.sin(sway);
+        const y = 32 - 146 * (1 - (1 - t) ** 1.7);
+        const tilt = -12 * Math.cos(sway);
+        const size = ease(t, [[0, .65], [.24, 1.08], [.4, 1], [.67, 1], [1, .75]]);
+        ghost.setAttribute("opacity", String(ramp(t, 0, .12) * (1 - ramp(t, .58, 1))));
+        ghost.setAttribute("transform", `translate(${x} ${y}) rotate(${tilt}) scale(${size})`);
+        wisp.setAttribute("d", wispPath(t, sway));
+        flight = requestAnimationFrame(glide);
+      }
+      glide(performance.now());
+    }
+
+    function swingLid(open: boolean) {
+      cancelAnimationFrame(frame);
+      const start = performance.now();
+      const from = opening;
+      const target = open ? 1 : 0;
+      const swing: [number, number][] = open
+        ? [[0, 0], [45, 0], [245, 1.19], [385, .94], [540, 1]]
+        : [[0, 0], [100, 0], [310, 1], [380, .91], [490, 1]];
+
+      function draw(now: number) {
+        const t = now - start;
+        const done = reduced.matches || t >= swing[swing.length - 1][0];
+        opening = done ? target : from + (target - from) * ease(t, swing);
+        // Project the free edge as it rotates up and away around the fixed rear hinge.
+        const angle = opening * Math.PI / 2;
+        const halfWidth = 26 + 7 * Math.cos(angle);
+        const y = 6 + 14 * Math.cos(angle) - 25 * Math.sin(angle);
+        panel.setAttribute("d", `M30 6H82L${56 + halfWidth} ${y}H${56 - halfWidth}Z`);
+        // The tape is on the outside, visible only until the lid turns edge-on.
+        tape.style.transform = `scaleY(${Math.max(0, (y - 6) / 14)})`;
+        if (!done) frame = requestAnimationFrame(draw);
+      }
+      draw(start);
+    }
+
+    function setState(state: "closed" | "asleep" | "empty" | "pop") {
+      const wasOpen = box.dataset.state !== "closed";
+      const open = state !== "closed";
+      box.dataset.state = state;
+      if (wasOpen !== open) swingLid(open);
+    }
+
+    function schedule(delay: number) {
+      clearTimeout(timer);
+      if (document.hidden || reduced.matches || box.dataset.state !== "closed") return;
+      timer = window.setTimeout(() => {
+        setState("pop");
+        timer = window.setTimeout(closeBox, 2600);
+      }, delay);
+    }
+
+    function closeBox() {
+      setState("closed");
+      box.setAttribute("aria-expanded", "false");
+      result.textContent = "";
+      schedule(8000);
+    }
+
+    function observe() {
+      if (box.getAttribute("aria-expanded") === "true") return;
+      clearTimeout(timer);
+      const asleep = intro.shift() ?? (Math.random() < .5);
+      setState(asleep ? "asleep" : "empty");
+      if (!asleep) releaseGhost();
+      box.setAttribute("aria-expanded", "true");
+      result.textContent = asleep ? "The cat is asleep in the box."
+        : reduced.matches ? "The box is empty." : "A little ghost cat floats away. The box is empty.";
+    }
+
+    box.onpointerenter = event => {
+      hovering = event.pointerType !== "touch" && event.buttons === 0;
+      if (hovering) observe();
+    };
+    box.onpointerleave = () => {
+      if (hovering) closeBox();
+      hovering = false;
+    };
+    box.onclick = event => {
+      // A mouse click follows pointerenter. Keep the same result until the mouse leaves.
+      if (box.getAttribute("aria-expanded") !== "true") observe();
+      else if (!hovering || !event.detail) closeBox();
+    };
+    box.onkeydown = event => { if (event.key === "Escape") closeBox(); };
+    box.onblur = closeBox;
+
+    function sync() {
+      if (box.dataset.state === "pop") closeBox();
+      else schedule(4000);
+    }
+    reduced.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>(".cat-box").forEach(setupBox);
+</script>
+
+<style>
+  .cat-box {
+    display: block;
+    width: 100%;
+    border-radius: .3rem;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cat-box:focus-visible { outline: none; }
+  .cat-box:focus-visible::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: top 250ms ease-out 130ms;
+  }
+  .cat-box:focus-visible:not([data-state="closed"])::before {
+    top: -65%;
+    transition: top 140ms ease-out;
+  }
+  svg {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: visible;
+    pointer-events: none;
+    transform-origin: 50% 92%;
+  }
+  /* Only the artwork moves. The hover and tap target stays put. */
+  .lid, .tape { transform-origin: 56px 6px; }
+  .wriggle { opacity: 0; transform-origin: 56px 25px; }
+  [data-state="closed"] svg { animation: ruffle 2s ease-in-out infinite; }
+  [data-state="closed"] .lid { animation: rustle 2s ease-in-out infinite; }
+  [data-state="closed"] .wriggle { animation: wriggle 2s ease-in-out infinite; }
+  @keyframes wriggle {
+    0%, 80% { opacity: 0; transform: scale(.9, .45); }
+    84% { opacity: 1; transform: scale(1, 1.1); }
+    88% { opacity: .75; transform: scale(.94, .8); }
+    92% { opacity: 1; transform: scale(1, 1); }
+    98%, 100% { opacity: 0; transform: scale(1.05, .55); }
+  }
+  [data-state]:not([data-state="closed"]) svg { animation: spring 540ms ease-in-out; }
+  @keyframes ruffle {
+    0%, 80%, 100% { transform: none; }
+    83% { transform: rotate(-3deg) scale(1.025, .96); }
+    87% { transform: translateY(-1.7px) rotate(3.5deg) scale(.98, 1.04); }
+    91% { transform: rotate(-2.5deg) scale(1.02, .98); }
+    95% { transform: rotate(1deg); }
+  }
+  @keyframes rustle {
+    0%, 81%, 90%, 98%, 100% { transform: none; }
+    86% { transform: translateY(-2px) rotate(-3deg); }
+    94% { transform: translateY(-1px) rotate(2deg); }
+  }
+  @keyframes spring {
+    0%, 100% { transform: none; }
+    13% { transform: scale(1.05, .91); }
+    40% { transform: translateY(-3px) scale(.96, 1.07); }
+    65% { transform: scale(1.035, .955); }
+    82% { transform: scale(.99, 1.02); }
+  }
+  .sleeper, .paws {
+    opacity: 0;
+    transform-origin: 56px 20px;
+    transform: scale(.65) rotate(5deg);
+    transition: transform 175ms ease-in, opacity 130ms;
+  }
+  .paws { transform: translateY(-6px) scale(.85); }
+  [data-state="asleep"] .sleeper,
+  [data-state="pop"] .paws {
+    opacity: 1;
+    transform: none;
+    transition: transform 430ms cubic-bezier(.2, 1.66, .38, 1) 135ms, opacity 110ms 135ms;
+  }
+  [data-state="asleep"] .back {
+    transform-origin: 56px 24px;
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+  [data-state="asleep"] .snooze { animation: drift 1.8s ease-in-out infinite; }
+  .visitor {
+    visibility: hidden;
+    transform-origin: 56px 15px;
+  }
+  [data-state="pop"] .visitor {
+    visibility: visible;
+    animation: peek 2.6s both;
+  }
+  [data-state="pop"] .blink { animation: blink 160ms ease-in-out 1.4s; }
+  [data-state="pop"] .rays { animation: surprise 680ms 440ms both; }
+  @keyframes surprise {
+    0%, 100% { opacity: 0; }
+    15%, 70% { opacity: 1; }
+  }
+  @keyframes breathe { 50% { transform: scaleY(.90); } }
+  @keyframes drift {
+    0% { transform: translate(-2px, 3px); opacity: 0; }
+    25%, 65% { opacity: 1; }
+    100% { transform: translate(3px, -4px); opacity: 0; }
+  }
+  @keyframes peek {
+    0%, 10%, 100% { transform: translateY(46px); }
+    22% { transform: translateY(-9px) rotate(-6deg) scale(.98, 1.04); }
+    29% { transform: translateY(2px) scale(1.04, .96); }
+    37%, 83% { transform: none; }
+    52% { transform: rotate(11deg); }
+    59%, 67% { transform: rotate(8deg); }
+    90% { transform: translateY(-5px); }
+  }
+  @keyframes blink { 50% { transform: scaleY(.08); } }
+  @media print { .cat-box { display: none; } }
+</style>

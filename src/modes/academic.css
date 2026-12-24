@@ -38,12 +38,24 @@ body { font: 16px/1.62 var(--ui); isolation: isolate; }
   background: var(--rule);
   opacity: calc(1 - var(--spread));
 }
-.brand {
-  flex: none;
+.brand, .cat-box {
   --fur: #0c141c;
   --water: #1679cf;
   --face: white;
+}
+.brand, .cat-box, body.observing-cat {
+  cursor: url("/images/observe.svg") 12 12, zoom-in;
+}
+.brand {
+  flex: none;
   transform: translate(calc(var(--cat-shift, 0px) * var(--center)), calc(5px * var(--center)));
+}
+.cat-corner {
+  position: fixed;
+  z-index: 5;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: clamp(4.125rem, 6vw, 4.75rem);
 }
 .masthead nav {
   gap: clamp(1.25rem, 3vw, 2.2rem);
@@ -123,8 +135,8 @@ body { font: 16px/1.62 var(--ui); isolation: isolate; }
 .reading a[aria-haspopup="dialog"] { font-weight: 600; text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
 
 .updates { display: grid; gap: .95rem; }
-.updates li { display: grid; grid-template-columns: 7.3rem minmax(0,1fr); }
-.updates time { margin-top: .1rem; }
+.updates li { display: grid; grid-template-columns: 5.8rem minmax(0,1fr); column-gap: 1.5rem; }
+.updates time { margin-top: .1rem; text-align: right; }
 .entry {
   display: flex;
   gap: 1.65rem;
@@ -144,6 +156,10 @@ time + .tag-link { margin-left: 1rem; }
 .colophon { margin-top: 4rem; padding: 1.7rem 0 2.5rem; font-size: .88rem; color: var(--muted); border-top: 1px solid var(--rule); }
 .wave-backdrop ~ .site-frame .colophon { padding-bottom: 4rem; }
 @media (max-width: 1240px) {
+  /* Give keyboard focus and footer links room above the raised lid. */
+  html { --cat-space: calc(7.5rem + env(safe-area-inset-bottom)); scroll-padding-bottom: var(--cat-space); }
+  .colophon { padding-bottom: var(--cat-space); }
+  .cat-corner { filter: drop-shadow(0 0 2px var(--paper)) drop-shadow(0 0 3px var(--paper)); }
   .wave-backdrop ~ .site-frame .colophon { padding-bottom: max(6.25rem, 11vw); }
 }
 
@@ -188,14 +204,14 @@ time + .tag-link { margin-left: 1rem; }
   .profiles { gap: .38rem 1rem; }
   .block-section { margin-top: 2.5rem; }
   .entry { gap: 1rem; }
-  .updates li { grid-template-columns: 6.5rem 1fr; }
+  .updates li { column-gap: .7rem; }
 }
 @media (max-width: 520px) {
   .bio { font-size: 1rem; }
   .entry { display: block; }
   .entry > img { width: 42%; margin-bottom: .75rem; }
   .updates li { display: block; }
-  .updates time { display: block; margin-bottom: .18rem; }
+  .updates time { display: block; margin-bottom: .18rem; text-align: left; }
   .profiles a:first-child { width: 100%; }
   .interests .reading { padding-left: 0; }
 }
