@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lennemo09.github.io/sitemap-index.xml
+Sitemap: https://lenl09.github.io/sitemap-index.xml

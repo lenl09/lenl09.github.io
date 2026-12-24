@@ -1,0 +1,19 @@
+---
+import { sections } from "../lib/content";
+const courses = await sections("teaching");
+---
+
+{courses.length > 0 && (
+  <section class="block-section" id="teaching">
+    <h2>Teaching</h2>
+    {courses.map(({ data, Content }) => (
+      <article class="entry">
+        {data.image && <img src={data.image} alt={data.imageAlt ?? ""} loading="lazy" />}
+        <div>
+          <h3><a href={data.url}>{data.title}</a></h3>
+          <div class="reading"><Content /></div>
+        </div>
+      </article>
+    ))}
+  </section>
+)}

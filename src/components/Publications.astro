@@ -1,0 +1,28 @@
+---
+import { sections } from "../lib/content";
+const papers = await sections("publications");
+---
+
+{papers.length > 0 && (
+  <section class="block-section" id="publications">
+    <h2>Research</h2>
+    {papers.map(({ data, Content }) => (
+      <article class="entry paper">
+        {data.image && <img src={data.image} alt="" loading="lazy" />}
+        <div>
+          <div class="venue">{data.venue}</div>
+          <h3>{data.url ? <a href={data.url}>{data.title}</a> : data.title}</h3>
+          <p class="authors">
+            {data.authors.map((author, index) => (
+              <>{index > 0 && ", "}{author === data.highlight ? <strong>{author}</strong> : author}</>
+            ))}
+          </p>
+          <details>
+            <summary>Abstract</summary>
+            <div class="reading"><Content /></div>
+          </details>
+        </div>
+      </article>
+    ))}
+  </section>
+)}

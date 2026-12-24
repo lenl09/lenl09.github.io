@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <title>Parallel rays through a convex and a concave lens</title>
+  <desc>The first lens bends five rays inward. The second lens makes them parallel again in a narrower beam.</desc>
+  <rect width="640" height="400" fill="white"/>
+  <g fill="#e1f3ff" stroke="#2676ac" stroke-width="4" stroke-linejoin="round">
+    <path d="M163 48H169A450 450 0 0 1 169 352H163A450 450 0 0 1 163 48Z"/>
+    <path d="M411 104H497A160 160 0 0 0 497 296H411A160 160 0 0 0 411 104Z"/>
+  </g>
+  <path fill="none" stroke="#d54b33" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+        d="M16 88H151L181 90.5 437 155 471 158H624
+           M16 144H141L191 146 443 178 465 179H624
+           M16 200H624
+           M16 256H141L191 254 443 222 465 221H624
+           M16 312H151L181 309.5 437 245 471 242H624"/>
+  <path fill="#d54b33" d="M76 80l17 8-17 8Z M76 136l17 8-17 8Z M76 192l17 8-17 8Z
+                          M76 248l17 8-17 8Z M76 304l17 8-17 8Z"/>
+</svg>

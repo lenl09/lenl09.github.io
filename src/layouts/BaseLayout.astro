@@ -1,43 +1,48 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
-import SideBar from "../components/SideBar.astro";
+import WaveCat from "../components/WaveCat.astro";
 import { ViewTransitions } from "astro:transitions";
+import { getProfile } from "../lib/content";
+import "../modes/academic.css";
+import { TRANSITION_API } from "../config";
 
-import { SITE_TITLE, SITE_DESCRIPTION, TRANSITION_API } from "../config";
-
-const {
-  image,
-  title = SITE_TITLE,
-  description = SITE_DESCRIPTION,
-  includeSidebar = true,
-  sideBarActiveItemID,
-  ogType,
-} = Astro.props;
+const { name, position, institution } = (await getProfile()).data;
+const { image, title = name, description = position + " at " + institution, ogType } = Astro.props;
+const nav = [
+  { label: "Home", href: "/" },
+  { label: "Research", href: "/projects/" },
+  { label: "Blog", href: "/blog/" },
+  { label: "CV", href: "/cv/" },
+];
+const page = Astro.url.pathname.replace(/\/?$/, "/");
 ---
 
 <!doctype html>
-<html lang="en" data-theme="emerald">
+<html lang="en" data-mode="academic" data-theme="emerald">
   <head>
-    <BaseHead title={title} description={description} image={image} , ogType={ogType} />
+    <BaseHead title={title === name ? name : title + " · " + name} description={description} image={image} ogType={ogType} />
     {TRANSITION_API && <ViewTransitions />}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.css"
-            integrity="sha384-MlJdn/WNKDGXveldHDdyRP1R4CTHr3FeuDNfhsLPYrq2t0UBkUdK2jyTnXPEK1NQ" crossorigin="anonymous">
+          integrity="sha384-MlJdn/WNKDGXveldHDdyRP1R4CTHr3FeuDNfhsLPYrq2t0UBkUdK2jyTnXPEK1NQ" crossorigin="anonymous">
   </head>
   <body>
-    <div class="bg-base-100 drawer lg:drawer-open">
-      <input id="my-drawer" type="checkbox" class="drawer-toggle" />
-      <div class="drawer-content bg-base-100 bg-gradient-to-r from-[#FFF] from-40% to-[#FFF]">
-        <Header title={SITE_TITLE} />
-        <div class="md:flex md:justify-center">
-          <main class="p-6 pt-10 lg:max-w-[900px] max-w-[100vw]">
-            <slot />
-          </main>
-        </div>
-        <Footer />
-      </div>
-      {includeSidebar && <SideBar sideBarActiveItemID={sideBarActiveItemID} />}
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="site-frame">
+      <header class="masthead">
+        <WaveCat name={name} />
+        <nav aria-label="Main">
+          {nav.map(({ label, href }) => (
+            <a href={href} aria-current={page === href || (href === "/blog/" && page.startsWith(href)) ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      </header>
+      <main id="main"><slot /></main>
+      <footer class="colophon">
+        <span>© {new Date().getFullYear()} {name}</span>
+        <a href="#main">Back to top ↑</a>
+      </footer>
     </div>
   </body>
 </html>

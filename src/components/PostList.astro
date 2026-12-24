@@ -1,0 +1,31 @@
+---
+import { type CollectionEntry } from "astro:content";
+import { postUrl, displayDate } from "../lib/content";
+
+interface Props {
+  posts: CollectionEntry<"blog">[];
+  pagination?: { prev?: string; next?: string };
+}
+
+const { posts, pagination } = Astro.props;
+---
+
+{!posts.length && <p>There are no posts yet.</p>}
+{posts.map(post => (
+  <article class="entry post">
+    {post.data.heroImage && <img src={post.data.heroImage} alt="" loading="lazy" />}
+    <div>
+      <time datetime={post.data.pubDate.toISOString()}>{displayDate(post.data.pubDate)}</time>
+      {post.data.badge && <span class="venue"> · {post.data.badge}</span>}
+      <h3><a href={postUrl(post)}>{post.data.title}</a></h3>
+      <p class="excerpt">{post.data.description}</p>
+      {post.data.tags?.map(tag => <a class="tag-link" href={"/blog/tag/" + encodeURIComponent(tag) + "/"}>#{tag}</a>)}
+    </div>
+  </article>
+))}
+{(pagination?.prev || pagination?.next) && (
+  <nav class="pagination" aria-label="Post pages">
+    {pagination.prev && <a href={pagination.prev}>← Newer posts</a>}
+    {pagination.next && <a href={pagination.next}>Older posts →</a>}
+  </nav>
+)}

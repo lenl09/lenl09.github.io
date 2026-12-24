@@ -1,0 +1,152 @@
+<dialog id="sushi-dialog" aria-label="Sushi in 3D">
+  <template>
+    <div class="relative">
+      <form method="dialog" class="absolute top-2 right-2 z-10">
+        <button aria-label="Close" title="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </form>
+      <div class="stage">
+        <canvas hidden tabindex="0" aria-label="Sushi asleep in his bed. Use arrow keys to rotate, plus or minus to zoom, and Home to reset."></canvas>
+      </div>
+      <div class="toolbar">
+        <span role="status">Loading Sushi in 3D…</span>
+        <div class="flex gap-2">
+          <button type="button" data-orbit disabled aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-30 12 12)" />
+              <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+            </svg>
+            <span>Orbit</span>
+          </button>
+          <button type="button" data-reset disabled aria-label="Reset view" title="Reset view">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a9 9 0 1 1 .7 6" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </template>
+</dialog>
+
+<script>
+  function setupSushiViewer() {
+    const dialog = document.querySelector<HTMLDialogElement>("#sushi-dialog");
+    const trigger = document.querySelector<HTMLAnchorElement>('a[href="/sushi/poster.webp"]');
+    if (!trigger || !dialog) return;
+    trigger.setAttribute("aria-controls", dialog.id);
+    trigger.setAttribute("aria-haspopup", "dialog");
+
+    const template = dialog.querySelector("template")!;
+    dialog.onclick = (event) => {
+      if (event.target === dialog) dialog.close();
+    };
+
+    trigger.onclick = async (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const controller = new AbortController();
+      const { signal } = controller;
+      dialog.addEventListener("close", () => {
+        controller.abort();
+        dialog.replaceChildren(template);
+      }, { once: true });
+      document.addEventListener("astro:before-swap", () => dialog.close(), { signal });
+      dialog.append(template.content.cloneNode(true));
+      dialog.showModal();
+
+      try {
+        const { startViewer } = await import("../lib/sushi/viewer");
+        if (!signal.aborted) await startViewer(dialog, signal);
+      } catch (error) {
+        if (signal.aborted) return;
+        console.error(error);
+        dialog.querySelector('[role="status"]')!.textContent = "Sushi is asleep in his bed. The 3D view is unavailable.";
+      }
+    };
+  }
+
+  setupSushiViewer();
+  document.addEventListener("astro:after-swap", setupSushiViewer);
+</script>
+
+<style>
+  dialog {
+    width: min(94vw, 1020px, calc(150dvh - 168px));
+    max-height: 96dvh;
+    overflow: auto;
+    margin: auto;
+    border-radius: 1rem;
+    background: #2b3032;
+    color: white;
+    box-shadow: 0 1rem 5rem #0005;
+  }
+
+  dialog::backdrop {
+    background: rgb(10 14 16 / 68%);
+  }
+
+  :global(html:has(#sushi-dialog[open])) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  .stage {
+    aspect-ratio: 3 / 2;
+    background: url("/sushi/poster.webp") center / cover;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    outline-offset: -3px;
+  }
+
+  canvas:active {
+    cursor: grabbing;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 3.875rem;
+    padding: 0.5rem 1rem 0.875rem;
+    font-size: 0.875rem;
+    text-wrap: balance;
+    color: #d5d9da;
+  }
+
+  dialog button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: #161a1cbd;
+    color: white;
+  }
+
+  dialog button:hover { background: #101315; }
+  dialog button:disabled { display: none; }
+  dialog button[aria-pressed] { padding: 0 0.875rem; }
+  dialog button[aria-pressed="true"] { background: #f6d6a8; color: #252019; }
+
+  svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 520px) {
+    .toolbar { min-height: 3.5rem; font-size: 0.75rem; padding: 0.5rem 0.75rem; }
+  }
+</style>

@@ -1,26 +1,36 @@
-.time-line-container>div:last-child .education__time>.education__line {
-    display: none;
+/* Shared keyboard, motion and print behaviour. */
+html { scroll-padding-top: 2rem; }
+body { margin: 0; }
+.skip {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 20;
+  padding: .5rem 1rem;
+  background: var(--paper);
+  color: var(--link);
+  transform: translateY(-200%);
 }
+.skip:focus { transform: none; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
-details {
-    user-select: none;
-    & summary svg {transform: rotate(90deg);}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
-  details[open] {
-    & summary svg {
-      transform: rotate(-90deg);  
-  
-    }
-    
+}
+@media print {
+  .masthead, .colophon, .skip { display: none !important; }
+  html body, html body .site-frame, html body #main {
+    background: white !important;
+    display: block !important;
+    padding: 0 !important;
+    color: black !important;
+    width: 100% !important;
+    box-shadow: none !important;
   }
-  
-  
-  details[open] summary ~ *
-  {	animation: ease-opacity-t-b .5s ease}
-
-  summary {
-    cursor: pointer;
-  }
-  svg {
-    transition: all 0.3s;
-  }
+  .site-frame * { color: black !important; text-shadow: none !important; }
+  .entry, .resume li, .updates li { break-inside: avoid; }
+}

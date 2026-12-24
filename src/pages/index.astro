@@ -1,224 +1,57 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import HorizontalCard from "../components/HorizontalCard.astro";
-import HorizontalCardPublication from "../components/HorizontalCardPublication.astro";
-import { getCollection } from "astro:content";
-import createSlug from "../lib/createSlug"
-import { Code } from "astro:components";
-import { Image } from "astro:assets";
+import SushiViewer from "../components/SushiViewer.astro";
+import Publications from "../components/Publications.astro";
+import Teaching from "../components/Teaching.astro";
+import { getProfile, sections, displayDate } from "../lib/content";
 
-const posts = (await getCollection("blog")).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
-const last_posts = posts.slice(0, 3);
+const [profile, interests, updates] = await Promise.all([
+  getProfile(), sections("interests"), sections("updates"),
+]);
+const { Content: Bio } = await profile.render();
+const { name, nickname, nameTooltip, position, institution, portrait, email, links } = profile.data;
 ---
 
-<BaseLayout sideBarActiveItemID="home">
-    <div class="pb-12 mt-5">
-  <!-- ROW: headings + intro (left) and headshot (right) -->
-  <div class="flex flex-col md:flex-row md:items-start gap-6">
-    <!-- LEFT -->
-    <div class="flex-1">
-      <div class="text-xl py-1">Hey there 👋</div>
-      <div class="text-5xl font-bold">I'm Len!</div>
-      <div class="text-3xl py-3 font-bold">PhD Student @ University of Toronto</div>
-
-      <text class="text-lg">
-        <p>
-          My name is
-          <span
-            class="tooltip focus:ring-4 focus:outline-none focus:ring-current bg-gray-50 hover:bg-gray-10 rounded-md py-0 px-1 border border-gray-200 hover:border-gray-100"
-            data-tip="🌎 First: Nhan | Last: Luong"
-          >Luong Ha Tri Nhan (🇻🇳)</span>, but most people call me Len! I graduated from Monash University with an Honours degree in Computer Science. I'm currently a PhD student at the
-          <a class="link" target="_blank" href="https://compimaging.dgp.toronto.edu/">Toronto Computational Imaging Group</a>
-          (under <a class="link" target="_blank" href="https://dgp.toronto.edu/">Dynamic Graphics Project</a>). My current work is broadly in the realm of <b>differentiable radiative transfer for astronomical imaging</b>.
-        </p>
-        <p class="py-2 text-lg">
-          On this site, you can also find my blog, <span class="tooltip" data-tip="Tom Scott defines the 'onosecond' as: The second after you make a terrible mistake. The Onominute (or 60 onoseconds) is a collection of my documentation and notes for learning various scientific topics. The name itself refers to the average number of times I realized my mistakes while learning a new topic, in a single sitting."><em>The Onominute</em></span>, where I write about various things that I'm learning.
-        </p>
-      </text>
-    </div>
-
-    <!-- RIGHT: headshot -->
-    <div class="md:ml-6 md:w-56 lg:w-64 shrink-0 self-stretch rounded-2xl overflow-hidden aspect-[3/4]">
-    <img
-        src="/headshot_dcs_portrait_small.jpg"
-        alt="Portrait of Len"
-        class="w-full h-full object-cover"
-        loading="eager"
-        fetchpriority="high"
-      />
-    </div>
-  </div>
-
-  <!-- after flex row: full-width content -->
-  <div class="mt-4">
-    <div tabindex="0" class="collapse my-2 collapse-arrow rounded-lg border border-current">
-      <input type="checkbox" />
-      <div class="collapse-title text-lg font-bold">Academic interests</div>
-      <div class="collapse-content">
-        <p>I am an aspiring computational scientist with a research interest that lies in the intersection of computer science, astronomy, and (astro)physics. Within the field of computer science, my primary interests are within <b>visual computing</b> (computational imaging, computer vision, computer graphics, visualization) as well as <b>data-intensive science</b> (numerical methods, simulation, data processing, deep learning). I'm also passionate about teaching and inspiring new generation of scientists and engineers by cultivating their love for science and technology.</p>
+<BaseLayout title={name} description={position + " at " + institution}>
+  <section class="profile" aria-labelledby="name">
+    <div class="identity">
+      <div class="profile-name">
+        <h1 id="name" tabindex="0" aria-describedby="name-tooltip">{name} <em>({nickname})</em></h1>
+        <span role="tooltip" id="name-tooltip">{nameTooltip}</span>
       </div>
+      <p class="position"><strong>{position} @ {institution}</strong></p>
     </div>
-
-    <div tabindex="0" class="collapse my-2 collapse-arrow rounded-lg border border-current">
-      <input type="checkbox" />
-      <div class="collapse-title text-lg font-bold">Other interests</div>
-      <div class="collapse-content">
-        <div class="mt-4 leading-normal text-md ">Outside of research, I enjoy reading and learning about sciences, philosophy, and visual arts. I'm a hobbyist photographer, with a particular interest in still life, pets, and street photography.</div>
-        <div class="mt-4 leading-normal text-md ">I have two cats, <span class="tooltip" data-tip="Cam (as in camera 📸, but is also 🇻🇳 for orange 🍊) and Chanh (🇻🇳 for lemon 🍋). It's a quirky double word play which was absolutely not intentional.">Cam and Chanh</span>, and you can find them <a class="btn btn-outline px-1 min-h-0 h-6 p-0" target="_blank" href="https://www.instagram.com/cameowra.roll/">here</a>.</div>
-        <Image class="mt-4 mask rounded-3xl" format="webp" width={650} height={350} src="/camchanh.jpg" alt="Cam (right) & Chanh (left)" />
-        <div class="mt-4 leading-normal text-md ">I love scuba diving (fun fact: I got to see a whaleshark on my second ever dive), my next goal is to learn how to freedive! </div>
-      </div>
+    <div class="portrait"><img src={portrait} alt={"Portrait of " + name} fetchpriority="high" /></div>
+    <div class="bio reading"><Bio /></div>
+    <div class="profiles">
+      <a href={"mailto:" + email}>Email</a>
+      {links.map(link => <a href={link.url}>{link.label}</a>)}
     </div>
+  </section>
 
-    <div tabindex="0" class="collapse my-2 collapse-arrow rounded-lg border border-current">
-      <input type="checkbox" />
-      <div class="collapse-title text-lg font-bold">Contact</div>
-      <div class="collapse-content">
-        <p class="py-2">
-          You can email me at:
-          <ul>
-            <li>• <a class="link" href="mailto:len@cs.toronto.edu">len@cs.toronto.edu</a> for work-related enquiries, or</li>
-            <li>• <a class="link" href="mailto:hatrinhanluong@gmail.com">hatrinhanluong@gmail.com</a> for other matters.</li>
-          </ul>
-        </p>
-      </div>
-    </div>
-    <div class="mt-2">
-        <a class="btn btn-outline" href="https://twitter.com/len_luong09" target="_blank"> Let's connect!</a>
-        <a class="btn btn-outline" href="/blog"> My Blog</a>
-        <a class="btn btn-outline" href="/projects"> My Projects</a>
-        <a class="btn btn-outline" href="mailto:len@cs.toronto.edu" target="_blank"> Email me</a>
-      </div>
+  <div class="interests">
+    {interests.map(({ data, Content }) => (
+      <details>
+        <summary>{data.title}</summary>
+        <div class="reading"><Content /></div>
+      </details>
+    ))}
   </div>
-</div>
+  <SushiViewer />
 
-
-
-    <div class="text-3xl w-full font-bold mb-2">Updates</div>
-
-    <ul class="list-disc mx-6 mb-10 grid gap-2">
-      <li>
-        <b>[04/09/25]</b> Our paper preprint for <a target="_blank" href="https://arxiv.org/abs/2509.03623" class="font-medium underline hover:no-underline"><b>Revealing Fine Structure in Protoplanetary Disks with Physics Constrained Neural Fields</b></a> is now available on arXiv. 
-      </li>
-      <li>
-        <b>[04/09/25]</b> Our paper  <b>Algorithmic Iterative Reticular Synthesis of Zeolitic Imidazolate Framework Crystals</b> has been accepted to Nature Synthesis! 
-      </li>
-      <li>
-        <b>[17/06/24]</b> Our paper <a target="_blank" href="https://arxiv.org/abs/2408.03035" class="font-medium underline hover:no-underline"><b>Training-Free Condition Video Diffusion Models for single frame Spatial-Semantic Echocardiogram Synthesis</b></a> has been accepted to MICCAI 2024! The preprint is also now available on arXiv. 
-      </li>
-      <li>
-        <b>[30/05/24]</b> Our survey preprint <a target="_blank" href="https://arxiv.org/abs/2405.20431" class="font-medium underline hover:no-underline"><b>Exploring the Practicality of Federated Learning: A Survey Towards the Communication Perspective</b></a> is now available on arXiv! 
-      </li>
-      <li>
-        <b>[01/05/24]</b> Our paper <a target="_blank" href="https://opg.optica.org/abstract.cfm?uri=ol-49-9-2465" class="font-medium underline hover:no-underline"><b>Spatial photoluminescence and lifetime mappings of quasi-2D perovskites coupled with a dielectric metasurface</b></a> has been published on Optics Letters! And along with it I now have a <a target="_blank" href="https://scholar.google.com/citations?user=RMF97_IAAAAJ&hl=en" class="font-medium underline hover:no-underline">Google Scholar</a> page :)
-      </li>
-      <li>
-        <b>[15/03/24]</b> I will be joining the University of Toronto as PhD student in Computer Science, starting September 2024!
-      </li>
-    </ul>
-  </div>
-
-  <div>
-    <div class="text-3xl w-full font-bold mb-5 mt-10"><a href="/projects">Publications</a></div>
-  </div>
-
-  <HorizontalCardPublication
-    badge="Preprint"
-    title="Revealing Fine Structure in Protoplanetary Disks with Physics Constrained Neural Fields"
-    authors={["Aviad Levis", "Nhan Luong", "Richard Teague", "Katherine. L. Bouman", "Marcelo Barraza-Alfaro", "Kevin Flaherty"]}
-    author_index={1}
-    img="/images/projects/radjax.jpg"
-    abstract="Protoplanetary disks are the birthplaces of planets, and resolving their three-dimensional structure is key to understanding disk evolution. The unprecedented resolution of ALMA demands modeling approaches that capture features beyond the reach of traditional methods. We introduce a computational framework that integrates physics-constrained neural fields with differentiable rendering and present RadJAX, a GPU-accelerated, fully differentiable line radiative transfer solver achieving up to 10,000x speedups over conventional ray tracers, enabling previously intractable, high-dimensional neural reconstructions. Applied to ALMA CO observations of HD 163296, this framework recovers the vertical morphology of the CO-rich layer, revealing a pronounced narrowing and flattening of the emission surface beyond 400 au - a feature missed by existing approaches. Our work establish a new paradigm for extracting complex disk structure and advancing our understanding of protoplanetary evolution."
-    url="https://arxiv.org/abs/2509.03623"
-  />
-
-  <HorizontalCardPublication
-    badge="Nature Synthesis"
-    title="Algorithmic Iterative Reticular Synthesis of Zeolitic Imidazolate Framework Crystals"
-    authors={["Z. Rong", "Z. Chen", "F. Luong", "S. Chheda", "N. Luong", "Z. Zheng", "K. Greco", "A. Alghamdi", "K. H. Bui", "T. J. Inizan", "T. Nguyen-Dang", "H. H. Pham", "D. Le", "J. Sauer", "V. B. T. Phung", "J. Chayes", "C. Borgs", "M. Boley", "L. E. Ghaoui", "O. M. Yaghi"]}
-    author_index={4}
-    img="/images/projects/aires.jpg"
-    abstract="The discovery of crystalline reticular materials remains largely trial-and-error despite their societal importance. We introduce an Algorithmic Iterative Reticular Synthesis (AIRES) cycle, which integrates automated synthesis, image recognition, single crystal X-ray diffraction, and customized algorithmic decision-making—crucially, to maximize distinct crystal discoveries rather than optimizing single targets. Demonstrated on zeolitic imidazo44 late frameworks (ZIFs), AIRES achieved twice the discovery rate of random exploration, crystallizing 10 new linkers into diverse ZIF topologies and expanding the single-linker Zn-ZIF library by one-third. By transforming reticular synthesis from an empirical pro47 cess to a systematic exploration, AIRES provides a scalable and efficient blueprint for accelerating materials discovery."
-    url="/"
-  />
-
-  <HorizontalCardPublication
-    badge="MICCAI 2024"
-    title="Training-Free Condition Video Diffusion Models for single frame Spatial-Semantic Echocardiogram Synthesis"
-    authors={["Van Phi Nguyen", "Nhan Luong", "Huy Hieu Pham", "Quoc Long Tran"]}
-    author_index={1}
-    img="/images/projects/miccai.jpg"
-    abstract="Conditional video diffusion models (CDM) have shown promising results for video synthesis, potentially enabling the generation of realistic echocardiograms to address the problem of data scarcity. However, current CDMs require a paired segmentation map and echocardiogram dataset. We present a new method called Free-Echo for generating realistic echocardiograms from a single end-diastolic segmentation map without additional training data. Our method is based on the 3D-Unet with Temporal Attention Layers model and is conditioned on the segmentation map using a training-free conditioning method based on SDEdit. We evaluate our model on two public echocardiogram datasets, CAMUS and EchoNet-Dynamic. We show that our model can generate plausible echocardiograms that are spatially aligned with the input segmentation map, achieving performance comparable to training-based CDMs. Our work opens up new possibilities for generating echocardiograms from a single segmentation map, which can be used for data augmentation, domain adaptation, and other applications in medical imaging."
-    url="https://link.springer.com/chapter/10.1007/978-3-031-72089-5_63"
-  />
-  <HorizontalCardPublication
-    badge="Preprint"
-    title="Exploring the Practicality of Federated Learning: A Survey Towards the Communication Perspective"
-    authors={["Khiem Le*", "Nhan Luong*", "Manh Nguyen-Duc", "Danh Le-Phuoc", "Cuong Do", "Kok-Seng Wong"]}
-    author_index={1}
-    img="/images/projects/fl_taxonomy.png"
-    abstract="Federated Learning (FL) is a promising paradigm that offers significant advancements in privacy-preserving, decentralized machine learning by enabling collaborative training of models across distributed devices without centralizing data. However, the practical deployment of FL systems faces a significant bottleneck: the communication overhead caused by frequently exchanging large model updates between numerous devices and a central server. This communication inefficiency can hinder training speed, model performance, and the overall feasibility of real-world FL applications. In this survey, we investigate various strategies and advancements made in communication-efficient FL, highlighting their impact and potential to overcome the communication challenges inherent in FL systems. Specifically, we define measures for communication efficiency, analyze sources of communication inefficiency in FL systems, and provide a taxonomy and comprehensive review of state-of-the-art communication-efficient FL methods. Additionally, we discuss promising future research directions for enhancing the communication efficiency of FL systems. By addressing the communication bottleneck, FL can be effectively applied and enable scalable and practical deployment across diverse applications that require privacy-preserving, decentralized machine learning, such as IoT, healthcare, or finance."
-    url="https://arxiv.org/abs/2405.20431"
-  />
-  <!-- <div class="divider my-0"></div> -->
-  <HorizontalCardPublication
-    badge="Optics Letters"
-    title="Spatial photoluminescence and lifetime mappings of quasi-2D perovskites coupled with a dielectric metasurface"
-    authors={["Hai Xuan Son Bui", "Tuyet Thi Doan", "Nhan Ha Tri Luong", "Dang Khue Luu", "Ha Thi Thu Do", "Linh Ha Chu", "Duong Pham", "Oanh Thi Kim Vu", "Son Tung Bui", "Thuat Tran Nguyen", "Xuan Khuyen Bui", "Dinh Lam Vu", "Hai Son Nguyen", "Tung Son Ha", "Quynh Le-Van"]}
-    author_index={2}
-    img="/images/projects/optics_letter_thumbnail.jpg"
-    abstract="Light–matter interaction between quantum emitters and optical cavities plays a vital role in fundamental quantum photonics and the development of optoelectronics. Resonant metasurfaces are proven to be an efficient platform for tailoring the spontaneous emission (SE) of the emitters. In this work, we study the interplay between quasi-2D perovskites and dielectric TiO2 metasurfaces. The metasurface, functioning as an open cavity, enhances electric fields near its plane, thereby influencing the emissions of the perovskite. This is verified through angle-resolved photoluminescence (PL) studies. We also conducted reflectivity measurements and numerical simulations to validate the coupling between the quasi-2D perovskites and photonic modes. Notably, our work introduces a spatial mapping approach to study Purcell enhancement. Using fluorescence lifetime imaging microscopy (FLIM), we directly link the PL and lifetimes of the quasi-2D perovskites in spatial distribution when positioned on the metasurface. This correlation provides unprecedented insights into emitter distribution and emitter–resonator interactions. The methodology opens a new (to the best of our knowledge) approach for studies in quantum optics, optoelectronics, and medical imaging by enabling spatial mapping of both PL intensity and lifetime, differentiating between uncoupled quantum emitters and those coupled with different types of resonators."
-    url="https://opg.optica.org/ol/abstract.cfm?uri=ol-49-9-2465"
-  />
-
-  <div>
-    <div class="text-3xl w-full font-bold mb-2"><a  href="/blog/">The Onominute</a></div>
-  </div>
-  <text class="text-lg">
-    This is <a  href="/blog/"><b>The Onominute</b></a>, a collection of my documentation and notes for learning various scientific topics. The name itself refers to the average number of times I realized my mistakes while learning a new topic, in a single sitting.
-  </text>
-  {
-    last_posts.map((post) => (
-      <>
-        <HorizontalCard
-          title={post.data.title}
-          img={post.data.heroImage}
-          desc={post.data.description}
-          url={"/blog/" + createSlug(post.data.title, post.slug)}
-          target="_self"
-          badge={post.data.badge}
-        />
-        <div class="divider my-0" />
-      </>
-    ))
-  }
-
-  <div>
-    <div class="text-3xl w-full font-bold mb-5 mt-10"><a href="/projects">Teaching</a></div>
-  </div>
-
-  <HorizontalCard
-    title="Data Visualization"
-    img="https://www.visualcinnamon.com/img/blog/2017/journey-into-dataviz/journey_into_dataviz_feature.jpg"
-    desc="Content for Data Visualization (COMP4010) course at VinUniversity."
-    url="https://github.com/lenl09/COMP4010-Spring24"
-    badge="Teaching"
-  />
-  <div class="divider my-0"></div>
-  <HorizontalCard
-    title="Web API & GUI Programming"
-    img="/images/projects/gui_lecture.png"
-    desc="Content for my Web API + GUI lecture for Introduction to Programming (COMP1010) course at VinUniversity."
-    url="https://tricolor-riddle-c08.notion.site/Introduction-to-GUI-Programming-with-Python-Tkinter-and-Public-Web-APIs-2834f6bcca264029864e1b08e7676340"
-    badge="Teaching"
-  />
-  <div class="divider my-0"></div>
-  <HorizontalCard
-    title="Python Ray-optics Simulation"
-    img="https://scijinks.gov/rainbows-simulation/water-drop-prism.png"
-    desc="Content for the ray optics homework for Physics III (PHYS2030) course at VinUniversity."
-    url="https://github.com/lenl09/python-optics-raytracing.git"
-    badge="Teaching"
-  />
+  {updates.length > 0 && (
+    <section class="block-section" id="updates">
+      <h2>Updates</h2>
+      <ul class="updates">
+        {updates.map(({ data, Content }) => (
+          <li>
+            <time datetime={data.date.toISOString().slice(0, 10)}>{displayDate(data.date)}</time>
+            <div><Content /></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  <Publications />
+  <Teaching />
 </BaseLayout>

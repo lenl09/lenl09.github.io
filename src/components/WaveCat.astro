@@ -1,0 +1,191 @@
+---
+import { waveCatAt } from "../lib/waveCat";
+
+interface Props { name: string }
+const { name } = Astro.props;
+const idle = waveCatAt(0);
+---
+
+<a class="brand" href="/" aria-label={name + " home"}>
+  <svg viewBox="0 0 80 64" width="68" height="54" aria-hidden="true" fill="var(--fur)">
+    <path class="wave" fill="none" stroke="var(--water)" stroke-linecap="round" {...idle.wave} />
+    <g class="cat" {...idle.cat}>
+      <path class="tail" {...idle.tail} />
+      <path class="body" {...idle.body} />
+      <path class="fur" {...idle.fur} />
+      <g fill="var(--face)">
+        <ellipse class="left" {...idle.left} />
+        <ellipse class="right" {...idle.right} />
+      </g>
+      <g class="gasp" transform="translate(72 6) rotate(16)" fill="var(--water)" {...idle.gasp}>
+        <path d="M-2.55 0 A2.55 2.55 0 0 1 2.55 0 L1.45 6 A1.45 1.45 0 0 1 -1.45 6 Z" />
+        <circle cy="11" r="2.05" />
+      </g>
+    </g>
+    <image class="lens" href="/images/observe.svg" x="-12" y="-12" width="32" height="32" opacity="0" />
+  </svg>
+</a>
+
+<script>
+  import { balanceTime, endTime, magnifierAt, observationLead, returnTime, waveCatAt, waveMotion } from "../lib/waveCat";
+
+  function setupLogo() {
+    const logo = document.querySelector<HTMLAnchorElement>(".brand");
+    if (!logo) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const noHover = window.matchMedia("(hover: none)");
+    // Leave more time between visits when the user can hover to play.
+    const visitTiming = () => noHover.matches
+      ? { first: 2_000, interval: 12_000, afterInput: 8_000 }
+      : { first: 6_000, interval: 24_000, afterInput: 20_000 };
+    const lens = logo.querySelector<SVGImageElement>(".lens")!;
+    const idle = waveCatAt(0);
+    const parts = (Object.keys(idle) as (keyof typeof idle)[]).map(key => ({
+      key, element: logo.querySelector<SVGElement>("." + key)!,
+    }));
+
+    function draw(pose: Partial<typeof idle>) {
+      for (const { key, element } of parts) {
+        const attributes = pose[key];
+        if (!attributes) continue;
+        for (const [attribute, value] of Object.entries(attributes)) {
+          element.setAttribute(attribute, String(value));
+        }
+      }
+    }
+
+    let hovering = false;
+    let focused = false;
+    let visible = false;
+    let frame = 0;
+    let state: "surf" | "observe" | "jump" | "balance" | "return" = "surf";
+    const origin = performance.now();
+    let start = origin;
+    let nextVisit = Infinity;
+
+    function schedule() {
+      if (visible && !document.hidden && !reducedMotion.matches && state !== "balance" && !frame) {
+        frame = requestAnimationFrame(tick);
+      }
+    }
+
+    function play() {
+      // Let the real magnifying cursor take over without restarting a jump.
+      if (state === "observe") {
+        lens.setAttribute("opacity", "0");
+        const now = performance.now();
+        // Once the wave is opening, finish that motion before jumping again.
+        if (now - start >= returnTime * 1000) return;
+        state = "jump";
+        start = Math.min(start, now);
+        return;
+      }
+      if (state !== "surf" || reducedMotion.matches) return;
+      state = "jump";
+      start = performance.now();
+      schedule();
+    }
+
+    function release() {
+      if (hovering || focused || state !== "balance") return;
+      state = "return";
+      start = performance.now();
+      schedule();
+    }
+
+    function tick(now: number) {
+      frame = 0;
+      const seconds = (now - origin) / 1000;
+      const held = hovering || focused;
+      if (state === "surf" && !held && now >= nextVisit) {
+        state = "observe";
+        start = now + observationLead * 1000;
+        nextVisit = now + visitTiming().interval;
+      }
+
+      const elapsed = (now - start) / 1000;
+      if (state === "observe") {
+        const glass = magnifierAt(elapsed, seconds);
+        lens.setAttribute("opacity", String(glass.opacity));
+        lens.setAttribute("transform", glass.transform);
+      }
+      if (state === "surf" || (state === "observe" && elapsed < 0)) {
+        draw(waveMotion(0, seconds));
+      } else {
+        const t = Math.max(0, elapsed) + (state === "return" ? returnTime : 0);
+        // A quick pass still completes the jump. A held pointer stops the
+        // clock on the ball until release, without resetting the wave phase.
+        if (state === "jump" && held && t >= balanceTime) {
+          state = "balance";
+          draw(waveCatAt(balanceTime, seconds));
+        } else if (t >= endTime) {
+          if (state !== "observe") nextVisit = now + visitTiming().afterInput;
+          state = "surf";
+          draw(waveCatAt(0, seconds));
+          if (held) play();
+        } else {
+          draw(waveCatAt(t, seconds));
+        }
+      }
+      schedule();
+    }
+
+    function syncMotion() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      nextVisit = performance.now() + visitTiming().first;
+      if (reducedMotion.matches || state === "observe") {
+        state = "surf";
+        lens.setAttribute("opacity", "0");
+        draw(idle);
+      }
+      schedule();
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncMotion();
+    });
+    observer.observe(logo);
+    reducedMotion.addEventListener("change", syncMotion);
+    noHover.addEventListener("change", syncMotion);
+    document.addEventListener("visibilitychange", syncMotion);
+    document.addEventListener("astro:before-swap", () => {
+      observer.disconnect();
+      reducedMotion.removeEventListener("change", syncMotion);
+      noHover.removeEventListener("change", syncMotion);
+      document.removeEventListener("visibilitychange", syncMotion);
+      cancelAnimationFrame(frame);
+    }, { once: true });
+
+    logo.onpointerenter = event => {
+      if (event.pointerType === "touch") return;
+      hovering = true;
+      play();
+    };
+    logo.onpointerleave = () => { hovering = false; release(); };
+    logo.onfocus = () => {
+      if (!logo.matches(":focus-visible")) return;
+      focused = true;
+      play();
+    };
+    logo.onblur = () => { focused = false; release(); };
+    logo.onclick = event => {
+      // A tap on the homepage plays the animation. Elsewhere this is a home link.
+      if (location.pathname !== "/" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      play();
+    };
+  }
+  setupLogo();
+  document.addEventListener("astro:after-swap", setupLogo);
+</script>
+
+<style>
+  .brand {
+    display: block;
+    cursor: url("/images/observe.svg") 12 12, zoom-in;
+  }
+  svg { width: 68px; height: auto; overflow: visible; pointer-events: none; }
+  @media (max-width: 760px) { svg { width: 58px; } }
+</style>
