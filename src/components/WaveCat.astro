@@ -1,12 +1,14 @@
 ---
 import { waveCatAt } from "../lib/waveCat";
 
-interface Props { name: string }
-const { name } = Astro.props;
+type Props = { name: string; background?: false } | { background: true; name?: never };
+const { name, background } = Astro.props;
+const Wrapper = background ? "div" : "a";
 const idle = waveCatAt(0);
 ---
 
-<a class="brand" href="/" aria-label={name + " home"}>
+<Wrapper class:list={["wave-cat", background ? "wave-backdrop" : "brand"]}
+  href={background ? undefined : "/"} aria-label={name && name + " home"} aria-hidden={background}>
   <svg viewBox="0 0 80 64" width="68" height="54" aria-hidden="true" fill="var(--fur)">
     <path class="wave" fill="none" stroke="var(--water)" stroke-linecap="round" {...idle.wave} />
     <g class="cat" {...idle.cat}>
@@ -24,14 +26,21 @@ const idle = waveCatAt(0);
     </g>
     <image class="lens" href="/images/observe.svg" x="-12" y="-12" width="32" height="32" opacity="0" />
   </svg>
-</a>
+</Wrapper>
 
 <script>
-  import { balanceTime, endTime, magnifierAt, observationLead, returnTime, waveCatAt, waveMotion } from "../lib/waveCat";
+  import { setupMasthead } from "../lib/masthead";
+  import { balanceTime, endTime, magnifierAt, observationLead, returnTime, waveCatAt, waveMotion, type WaveExtension } from "../lib/waveCat";
 
-  function setupLogo() {
-    const logo = document.querySelector<HTMLAnchorElement>(".brand");
-    if (!logo) return;
+  const mounted = new WeakSet<HTMLElement>();
+
+  function setupCat(logo: HTMLElement) {
+    // Astro reuses the sticky header. Keep its clock, jump and scroll progress.
+    if (mounted.has(logo)) return;
+    mounted.add(logo);
+    const controller = new AbortController();
+    const { signal } = controller;
+    let extension: WaveExtension | undefined;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const noHover = window.matchMedia("(hover: none)");
     // Leave more time between visits when the user can hover to play.
@@ -105,26 +114,26 @@ const idle = waveCatAt(0);
 
       const elapsed = (now - start) / 1000;
       if (state === "observe") {
-        const glass = magnifierAt(elapsed, seconds);
+        const glass = magnifierAt(elapsed, seconds, extension);
         lens.setAttribute("opacity", String(glass.opacity));
         lens.setAttribute("transform", glass.transform);
       }
       if (state === "surf" || (state === "observe" && elapsed < 0)) {
-        draw(waveMotion(0, seconds));
+        draw(waveMotion(0, seconds, extension));
       } else {
         const t = Math.max(0, elapsed) + (state === "return" ? returnTime : 0);
         // A quick pass still completes the jump. A held pointer stops the
         // clock on the ball until release, without resetting the wave phase.
         if (state === "jump" && held && t >= balanceTime) {
           state = "balance";
-          draw(waveCatAt(balanceTime, seconds));
+          draw(waveCatAt(balanceTime, seconds, extension));
         } else if (t >= endTime) {
           if (state !== "observe") nextVisit = now + visitTiming().afterInput;
           state = "surf";
-          draw(waveCatAt(0, seconds));
+          draw(waveCatAt(0, seconds, extension));
           if (held) play();
         } else {
-          draw(waveCatAt(t, seconds));
+          draw(waveCatAt(t, seconds, extension));
         }
       }
       schedule();
@@ -134,30 +143,102 @@ const idle = waveCatAt(0);
       cancelAnimationFrame(frame);
       frame = 0;
       nextVisit = performance.now() + visitTiming().first;
-      if (reducedMotion.matches || state === "observe") {
+      if (!visible || reducedMotion.matches || state === "observe") {
         state = "surf";
         lens.setAttribute("opacity", "0");
-        draw(idle);
+        draw(waveCatAt(0, 0, extension));
       }
       schedule();
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    function setVisible(show: boolean) {
+      if (visible === show) return;
+      visible = show;
       syncMotion();
-    });
-    observer.observe(logo);
-    reducedMotion.addEventListener("change", syncMotion);
-    noHover.addEventListener("change", syncMotion);
-    document.addEventListener("visibilitychange", syncMotion);
-    document.addEventListener("astro:before-swap", () => {
-      observer.disconnect();
-      reducedMotion.removeEventListener("change", syncMotion);
-      noHover.removeEventListener("change", syncMotion);
-      document.removeEventListener("visibilitychange", syncMotion);
-      cancelAnimationFrame(frame);
-    }, { once: true });
+    }
 
+    reducedMotion.addEventListener("change", syncMotion, { signal });
+    noHover.addEventListener("change", syncMotion, { signal });
+    document.addEventListener("visibilitychange", syncMotion, { signal });
+    document.addEventListener("astro:after-swap", () => {
+      if (logo.isConnected) return;
+      mounted.delete(logo);
+      controller.abort();
+      cancelAnimationFrame(frame);
+    }, { signal });
+
+    if (logo.classList.contains("wave-backdrop")) {
+      const svg = logo.querySelector("svg")!;
+      const header = document.querySelector<HTMLElement>(".masthead")!;
+      const passive = { passive: true, signal };
+      let progress = 0;
+
+      function leave() {
+        document.body.classList.remove("observing-cat");
+        hovering = false;
+        release();
+      }
+
+      function reveal() {
+        const distance = scrollY - header.offsetHeight;
+        const remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
+        const range = Math.max(1, Math.min(logo.offsetHeight, distance + remaining));
+        const next = Math.max(0, Math.min(1, distance / range));
+        if (next === progress) return;
+        progress = next;
+        logo.style.setProperty("--reveal", String(progress));
+        if (!progress) leave();
+        setVisible(progress > 0);
+      }
+
+      const size = new ResizeObserver(() => {
+        const box = svg.getBoundingClientRect();
+        if (!box.width) return;
+        const units = svg.viewBox.baseVal.width / box.width;
+        // The original wave ends four units inside the SVG on each side.
+        extension = {
+          left: 4 + box.left * units,
+          right: 4 + (logo.clientWidth - box.right) * units,
+        };
+        if (reducedMotion.matches) draw(waveMotion(0, 0, extension));
+        reveal();
+      });
+      size.observe(logo);
+      size.observe(header);
+      size.observe(document.body);
+      window.addEventListener("scroll", reveal, passive);
+
+      // Observe the pointer from the page. The artwork never owns the
+      // pointer, so links, text selection and touch gestures still work.
+      document.addEventListener("pointermove", event => {
+        if (!visible || event.pointerType === "touch" || reducedMotion.matches) return;
+        const { left, right, top, bottom } = svg.getBoundingClientRect();
+        const { clientX: x, clientY: y } = event;
+        if (x < left || x > right || y < top || y > bottom) {
+          if (hovering) leave();
+          return;
+        }
+        document.body.classList.toggle("observing-cat", event.target === document.body);
+        if (hovering) return;
+        hovering = true;
+        play();
+      }, passive);
+      document.addEventListener("pointerleave", leave, passive);
+      window.addEventListener("blur", leave, { signal });
+      signal.addEventListener("abort", () => {
+        size.disconnect();
+        document.body.classList.remove("observing-cat");
+      });
+      return;
+    }
+
+    setupMasthead(logo, reducedMotion, signal, wave => {
+      extension = wave;
+      if (reducedMotion.matches) draw(waveMotion(0, 0, extension));
+    });
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(logo);
+    signal.addEventListener("abort", () => observer.disconnect());
     logo.onpointerenter = event => {
       if (event.pointerType === "touch") return;
       hovering = true;
@@ -177,15 +258,44 @@ const idle = waveCatAt(0);
       play();
     };
   }
-  setupLogo();
-  document.addEventListener("astro:after-swap", setupLogo);
+  function setupCats() {
+    document.querySelectorAll<HTMLElement>(".wave-cat").forEach(setupCat);
+  }
+  setupCats();
+  document.addEventListener("astro:after-swap", setupCats);
 </script>
 
 <style>
-  .brand {
-    display: block;
+  .brand { display: block; }
+  .brand, :global(body.observing-cat) {
     cursor: url("/images/observe.svg") 12 12, zoom-in;
   }
-  svg { width: 68px; height: auto; overflow: visible; pointer-events: none; }
-  @media (max-width: 760px) { svg { width: 58px; } }
+  svg { width: 68px; height: auto; aspect-ratio: 5 / 4; overflow: visible; pointer-events: none; }
+  @media (max-width: 760px) { .brand svg { width: 58px; } }
+
+  .wave-backdrop {
+    --reveal: 0;
+    --size: clamp(96px, 11.5vw, 160px);
+    --fur: #19212b;
+    --water: #747c85;
+    --face: white;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: -1;
+    padding: 0 0 max(12px, env(safe-area-inset-bottom)) clamp(12px, 2vw, 36px);
+    overflow-x: clip;
+    pointer-events: none;
+    user-select: none;
+    transform: translateY(calc((1 - var(--reveal)) * 100%));
+    opacity: calc(.15 * var(--reveal));
+  }
+  .wave-backdrop svg { display: block; width: var(--size); }
+  .wave-backdrop .lens { filter: grayscale(1); }
+  @media (max-width: 1100px) {
+    .wave-backdrop { opacity: calc(.1 * var(--reveal)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wave-backdrop { transform: none; }
+  }
+  @media print { .wave-backdrop { display: none; } }
 </style>

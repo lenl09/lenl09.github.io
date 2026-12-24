@@ -15,6 +15,8 @@ const nav = [
   { label: "CV", href: "/cv/" },
 ];
 const page = Astro.url.pathname.replace(/\/?$/, "/");
+// Keep the alternate bottom animation available without running a second cat.
+const showBackgroundCat = false;
 ---
 
 <!doctype html>
@@ -27,8 +29,9 @@ const page = Astro.url.pathname.replace(/\/?$/, "/");
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    {showBackgroundCat && <WaveCat background />}
     <div class="site-frame">
-      <header class="masthead">
+      <header class="masthead" transition:persist="masthead" transition:animate="none">
         <WaveCat name={name} />
         <nav aria-label="Main">
           {nav.map(({ label, href }) => (

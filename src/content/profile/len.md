@@ -17,6 +17,6 @@ links:
     url: https://twitter.com/len_luong09
 ---
 
-I'm a PhD student in the [Physics-Informed Vision and Imaging](https://pi-vision.github.io/) group advised by Aviad Levis. We're part of the [Toronto Computational Imaging Group](https://compimaging.dgp.toronto.edu/people) and the [Dynamic Graphics Project](https://www.dgp.toronto.edu/) at the [University of Toronto](https://www.utoronto.ca/). Previously, I received my Honours degree in Computer Science from [Monash University](https://www.monash.edu/).
+I'm a PhD student in the [Physics-Informed Vision and Imaging](https://pi-vision.github.io/) group advised by [Aviad Levis](https://www.aviadlevis.info/). We're part of the [Toronto Computational Imaging Group](https://compimaging.dgp.toronto.edu/people) and the [Dynamic Graphics Project](https://www.dgp.toronto.edu/) at the [University of Toronto](https://www.utoronto.ca/). Previously, I received my Honours degree in Computer Science from [Monash University](https://www.monash.edu/).
 
 I currently work on differentiable radiative transfer (*fancy ray-tracing*) for astronomical/scientific imaging.

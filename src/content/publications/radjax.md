@@ -2,8 +2,8 @@
 order: 10
 title: "Revealing Fine Structure in Protoplanetary Disks with Physics Constrained Neural Fields"
 venue: "Nature Communications Engineering"
-authors: ["Aviad Levis","Nhan Luong","Richard Teague","Katherine. L. Bouman","Marcelo Barraza-Alfaro","Kevin Flaherty"]
-highlight: "Nhan Luong"
+authors: ["Aviad Levis*","Nhan HT Luong*","Richard Teague","Katherine. L. Bouman","Marcelo Barraza-Alfaro","Kevin Flaherty"]
+highlight: "Nhan HT Luong*"
 image: "/images/projects/radjax.jpg"
 url: "https://arxiv.org/abs/2509.03623"
 ---

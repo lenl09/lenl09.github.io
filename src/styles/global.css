@@ -1,5 +1,6 @@
 /* Shared keyboard, motion and print behaviour. */
-html { scroll-padding-top: 2rem; }
+html { scroll-padding-top: calc(var(--masthead-height, 90px) + 1rem); }
+#main { scroll-margin-top: 2rem; }
 body { margin: 0; }
 .skip {
   position: fixed;

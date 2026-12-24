@@ -30,7 +30,7 @@ const body = morph(
   "M17.8 29.6 C17.7 23.4 22.3 19.2 28.9 19.2 C32.6 19.2 34.8 20.1 36.6 21.6 C38.6 23.6 38.6 13.6 40.6 13.6 C42.6 13.6 44.6 17.6 45.6 18.6 Q49.6 17.6 54.6 18.6 C56.6 16.6 58.6 13.6 59.6 13.6 C62.6 13.6 63.8 24.6 63.8 28.6 C63.8 37.6 54.9 43.8 47.8 46.7 C45.8 47.5 44.7 46.8 43.5 46.1 C42.3 45.3 41.2 45 40 45 C38.8 45 37.8 45.3 36.5 46.1 C35 47 33 47.4 30.7 46 C23.6 41.7 18 36.7 17.8 29.6 Z",
 );
 
-function ramp(t: number, start: number, end: number) {
+export function ramp(t: number, start: number, end: number) {
   const x = Math.max(0, Math.min(1, (t - start) / (end - start)));
   return x * x * (3 - 2 * x);
 }
@@ -87,21 +87,28 @@ const takeoff = .154;
 // Overlap the crouch with the last part of the glass's 720 ms approach.
 export const observationLead = .72 - takeoff;
 
-function rocking(seconds: number) {
+// Extra reach in SVG units, and progress toward the wider header spacing.
+export interface WaveExtension { left: number; right: number; centered?: number }
+
+function rocking(seconds: number, extension?: WaveExtension) {
   const swell = 2 * Math.PI * seconds / 3;
   const slope = Math.sin(swell);
+  const frequency = Math.PI / (20 + 24 * (extension?.centered ?? 0));
+  // The paws sit 8.5 units either side of the center. Follow the change
+  // in water height there as the wavelength grows.
+  const lift = 5.5 * (Math.cos(8.5 * frequency) - Math.cos(8.5 * Math.PI / 20));
   return {
-    swell,
-    bob: 1.15 * (1 - Math.cos(swell)) - 1.35 * slope ** 2,
+    swell, frequency,
+    bob: 1.15 * (1 - Math.cos(swell)) - 1.35 * slope ** 2 - lift * Math.cos(swell),
     lean: 5.5 * slope,
   };
 }
 
 // The glass reaches the face and recoils on the same beat as lift-off.
-export function magnifierAt(t: number, seconds: number) {
+export function magnifierAt(t: number, seconds: number, extension?: WaveExtension) {
   const approach = ramp(t, -observationLead, takeoff);
   const inspect = approach ** 5 * (1 - ramp(t, takeoff, .35));
-  const { bob, lean } = rocking(seconds);
+  const { bob, lean } = rocking(seconds, extension);
   const angle = lean * Math.PI / 180;
   const sideX = ease(t, [[-observationLead, 90], [.35, 82], [.7, 75],
     [1.15, 62], [1.46, 63], [1.95, 91]]);
@@ -118,24 +125,28 @@ export function magnifierAt(t: number, seconds: number) {
   };
 }
 
-// One traveling sine wave. Match the height and tangent at the ends of
-// eight cubic segments. Shortening the span preserves the wavelength.
-function wavePath(phase: number, close: number, dot: number) {
+function wavePath(phase: number, frequency: number, close: number, dot: number, extension?: WaveExtension) {
   // Keep the round caps visible even when the stroke rounds to one point.
   if (close >= .9997) return "M39.99 54 H40.01";
-  const step = 9 * (1 - close);
-  const frequency = Math.PI / 20;
+  const open = 1 - close;
+  // Pull the distant crests in first, before the stroke grows into a ball.
+  const left = 36 * open + (extension?.left ?? 0) * open ** 3;
+  const right = 36 * open + (extension?.right ?? 0) * open ** 3;
+  const count = 2 * Math.max(4, Math.ceil((left + right) / 20));
+  const step = (left + right) / count;
   const amplitude = 5.5 * (1 - dot);
   let d = "";
-  for (let i = -4; i <= 4; i++) {
-    const x = 40 + i * step;
-    const angle = phase + i * step * frequency;
+
+  // The compact and expanded waves share the same traveling phase at x = 40.
+  for (let i = 0; i <= count; i++) {
+    const x = 40 - left + i * step;
+    const angle = phase + (x - 40) * frequency;
     const y = 54.5 - .5 * dot - amplitude * Math.cos(angle);
     const dy = amplitude * frequency * Math.sin(angle) * step / 3;
-    if (i === -4) {
+    if (i === 0) {
       d = `M${round(x)} ${round(y)} C${round(x + step / 3)} ${round(y + dy)}`;
     } else {
-      d += `${i === -3 ? " " : " S"}${round(x - step / 3)} ${round(y - dy)} ${round(x)} ${round(y)}`;
+      d += `${i === 1 ? " " : " S"}${round(x - step / 3)} ${round(y - dy)} ${round(x)} ${round(y)}`;
     }
   }
   return d;
@@ -143,11 +154,11 @@ function wavePath(phase: number, close: number, dot: number) {
 
 // The wave clock keeps running through takeoff and return. Only these two
 // elements change during idle, leaving the cat's artwork untouched.
-export function waveMotion(t: number, seconds: number) {
+export function waveMotion(t: number, seconds: number, extension?: WaveExtension) {
   const close = ramp(t, 0, .4) * (1 - ramp(t, returnTime, 2.52));
   const dot = ramp(t, .15, .37) * (1 - ramp(t, returnTime, 2.38));
   const impact = ease(t, [[.75, 0], [.81, 1], [.93, -.44], [1.03, .15], [1.12, 0]]);
-  const { swell, bob, lean } = rocking(seconds);
+  const { swell, frequency, bob, lean } = rocking(seconds, extension);
   // Rock about the paws, letting the higher paw carry the cat on a slope.
   const ride = 1 - dot;
 
@@ -160,7 +171,7 @@ export function waveMotion(t: number, seconds: number) {
     [.81, 1.1], [.935, -.3], [1.03, .16], [1.12, 0]]);
   return {
     wave: {
-      d: wavePath(swell, close, dot),
+      d: wavePath(swell, frequency, close, dot, extension),
       "stroke-width": round(5 + 13 * dot),
       transform: `translate(40 63) scale(${round(1 + .23 * impact)} ${round(1 - .22 * impact)}) translate(-40 -63)`,
     },
@@ -170,7 +181,7 @@ export function waveMotion(t: number, seconds: number) {
   };
 }
 
-export function waveCatAt(t: number, seconds = 0) {
+export function waveCatAt(t: number, seconds = 0, extension?: WaveExtension) {
   const jump = ramp(t, .12, .36) * (1 - ramp(t, .52, .765));
   const land = ramp(t, .52, .765) * (1 - ramp(t, returnTime, 2.51));
   const blend: Blend = (a, b, c) => round(a + (b - a) * jump + (c - a) * land);
@@ -185,7 +196,7 @@ export function waveCatAt(t: number, seconds = 0) {
   const eyes = { cy: blend(29.3, 27.4, 27.9), rx, ry: round(rx * (1 - .82 * blink)) };
 
   return {
-    ...waveMotion(t, seconds),
+    ...waveMotion(t, seconds, extension),
     tail: { d: tail(blend), transform: `rotate(${round(swish)} 23 ${blend(33, 32, 31)})` },
     body: { d: outline },
     fur: { d: fur(t, outline) },
