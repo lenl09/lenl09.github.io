@@ -1,18 +1,30 @@
 ---
+import { getEntry } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SushiViewer from "../components/SushiViewer.astro";
 import Publications from "../components/Publications.astro";
 import Teaching from "../components/Teaching.astro";
 import { getProfile, sections, displayDate } from "../lib/content";
 
-const [profile, interests, updates] = await Promise.all([
-  getProfile(), sections("interests"), sections("updates"),
+const [profile, interests, updates, notice] = await Promise.all([
+  getProfile(), sections("interests"), sections("updates"), getEntry("pages", "notice"),
 ]);
+const Notice = (await notice?.render())?.Content;
 const { Content: Bio } = await profile.render();
 const { name, nickname, nameTooltip, position, institution, portrait, email, links } = profile.data;
 ---
 
 <BaseLayout title={name} description={position + " at " + institution}>
+  {Notice && (
+    <aside class="patch-note" aria-label={notice?.data.title}>
+      <Notice />
+      <button type="button" aria-label="Close notice">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+          <path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+    </aside>
+  )}
   <section class="profile" aria-labelledby="name">
     <div class="identity">
       <div class="profile-name">
@@ -55,3 +67,22 @@ const { name, nickname, nameTooltip, position, institution, portrait, email, lin
   <Publications />
   <Teaching />
 </BaseLayout>
+
+<script>
+  function setupNotice() {
+    const notice = document.querySelector(".patch-note");
+    if (!notice) return;
+    const key = "dismissed-homepage-notice";
+    const message = notice.textContent!.trim();
+    try {
+      if (sessionStorage.getItem(key) === message) return notice.remove();
+    } catch { /* Storage may be disabled. */ }
+
+    notice.querySelector("button")!.onclick = () => {
+      notice.remove();
+      try { sessionStorage.setItem(key, message); } catch { /* Dismiss for this visit only. */ }
+    };
+  }
+  setupNotice();
+  document.addEventListener("astro:after-swap", setupNotice);
+</script>

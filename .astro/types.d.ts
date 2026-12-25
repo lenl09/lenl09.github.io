@@ -188,6 +188,64 @@ declare module 'astro:content' {
   data: InferEntrySchema<"cv">
 } & { render(): Render[".md"] };
 };
+"folders": {
+"games.md": {
+	id: "games.md";
+  slug: "games";
+  body: string;
+  collection: "folders";
+  data: InferEntrySchema<"folders">
+} & { render(): Render[".md"] };
+"misc.md": {
+	id: "misc.md";
+  slug: "misc";
+  body: string;
+  collection: "folders";
+  data: InferEntrySchema<"folders">
+} & { render(): Render[".md"] };
+"music.md": {
+	id: "music.md";
+  slug: "music";
+  body: string;
+  collection: "folders";
+  data: InferEntrySchema<"folders">
+} & { render(): Render[".md"] };
+"outdoors.md": {
+	id: "outdoors.md";
+  slug: "outdoors";
+  body: string;
+  collection: "folders";
+  data: InferEntrySchema<"folders">
+} & { render(): Render[".md"] };
+"pets.md": {
+	id: "pets.md";
+  slug: "pets";
+  body: string;
+  collection: "folders";
+  data: InferEntrySchema<"folders">
+} & { render(): Render[".md"] };
+"photography.md": {
+	id: "photography.md";
+  slug: "photography";
+  body: string;
+  collection: "folders";
+  data: InferEntrySchema<"folders">
+} & { render(): Render[".md"] };
+"projects.md": {
+	id: "projects.md";
+  slug: "projects";
+  body: string;
+  collection: "folders";
+  data: InferEntrySchema<"folders">
+} & { render(): Render[".md"] };
+"reading.md": {
+	id: "reading.md";
+  slug: "reading";
+  body: string;
+  collection: "folders";
+  data: InferEntrySchema<"folders">
+} & { render(): Render[".md"] };
+};
 "interests": {
 "academic.md": {
 	id: "academic.md";
@@ -208,6 +266,13 @@ declare module 'astro:content' {
 "blog.md": {
 	id: "blog.md";
   slug: "blog";
+  body: string;
+  collection: "pages";
+  data: InferEntrySchema<"pages">
+} & { render(): Render[".md"] };
+"notice.md": {
+	id: "notice.md";
+  slug: "notice";
   body: string;
   collection: "pages";
   data: InferEntrySchema<"pages">

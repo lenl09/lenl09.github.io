@@ -13,7 +13,7 @@ export async function getBlogIntro() {
   return intro;
 }
 
-type Section = "cv" | "interests" | "teaching" | "publications" | "updates";
+type Section = "cv" | "interests" | "teaching" | "publications" | "updates" | "folders";
 function byOrder(a: CollectionEntry<Section>, b: CollectionEntry<Section>) {
   return a.data.order - b.data.order || a.slug.localeCompare(b.slug);
 }

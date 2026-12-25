@@ -13,6 +13,7 @@ All paths in this table are relative to [src/content](src/content). Copy a simil
 | Content | File or folder | How it appears |
 | --- | --- | --- |
 | Name, portrait, email, links and bio | [profile/len.md](src/content/profile/len.md) | Profile, navigation and footer |
+| Homepage notice | [pages/notice.md](src/content/pages/notice.md) | Optional message above the profile |
 | Expandable interests | [interests/](src/content/interests) | One panel per file on the homepage |
 | News | [updates/](src/content/updates) | Newest date first, then ascending `order` |
 | Papers | [publications/](src/content/publications) | Home and Research, with the Markdown body as the expandable abstract |
@@ -20,8 +21,46 @@ All paths in this table are relative to [src/content](src/content). Copy a simil
 | CV | [cv/](src/content/cv) | One section per file, with the first title as the page heading |
 | Blog introduction and feed metadata | [pages/blog.md](src/content/pages/blog.md) | Blog and RSS |
 | Articles | [blog/](src/content/blog) | Blog, RSS and tag pages |
+| Personal terminal | [folders/](src/content/folders) | One home directory entry and its README per Markdown file |
 
 For ordered sections, smaller `order` numbers appear first. The default is 100. The filename breaks ties. Article URLs use the title, so changing the title also changes the permalink. Frontmatter fields are checked in [config.ts](src/content/config.ts).
+
+### Read-only Vim navigation
+
+Keyboard navigation works on the main pages as soon as you start typing. Use `hjkl`, `w`, `b`, `e`, `gg`, `G`, or a count like `5j`. Use `/` to search, then `n` or `N` to repeat. Press `v` or `V` to select characters or lines and `y` to copy. Try `yiw` for one word or `yy` for a line. Enter activates the link or disclosure under the cursor. Type `:help` for more shortcuts.
+
+Press `Esc` for the command bar or type `:` directly. Both `:q!` and `:wq!` minimize the page into sushiOS without writing anything. On touch devices, visit `/terminal/` directly.
+
+### sushiOS
+
+SushiShell opens with a short welcome above `tree ~`. Run `cat ~/.welcome` to read it again or type `?` or `help` for the full guide.
+
+The tree starts in `/home` (`~`). Click a folder or select it with the arrows and press Enter to change directories in the terminal. For example, clicking `pets/`, running `cd pets` and running `open pets` from home all take you to `~/pets`. Use `↑ ..` or `cd ..` to go up. The right and left arrows expand and collapse branches without changing the working directory.
+
+Click `README.md` or run `open README.md` to read it with links and photos in the terminal. Use `cat README.md` for the Markdown source. Press Escape to return to the current directory.
+
+The terminal starts on the waterfront and can be moved and resized freely. It is currently the only window. The [window manager](src/lib/windows.ts) supports tiling for future apps.
+
+Press `?` in the terminal to see the window shortcuts. The top bar highlights the focused window. On macOS, use Option for Alt and keep Control for Ctrl.
+
+For a tmux-style alternative, press and release `Ctrl+B`. A guide appears for the next key. Use an arrow to focus a window or `Shift+arrow` to move it. Press `O` to switch windows, `Z` to zoom or restore, `M` to minimize, `T` to reset the layout, or `Esc` to cancel.
+
+| Keys | Action |
+| --- | --- |
+| `Ctrl+D` | Close the focused program or minimize the terminal. |
+| `Alt+H/J/K/L` | Focus a tile to the left, below, above or to the right. |
+| `Alt+Shift+H/J/K/L` | Swap with the neighboring tile. With two windows, choose a horizontal or vertical split. |
+| `Alt+Enter` | Maximize or restore the focused window. |
+| `Alt+M` | Minimize the focused window. |
+| `Alt+T` | Show all open windows in their default layout. |
+
+Type a command or part of a path, then press Tab to complete it. Use Ctrl+P and Ctrl+N for history, or the up and down arrows outside the tree. Try `help`, `man ls`, `ls -la`, `cd /misc/bin`, `ls | grep -i c`, or `dim`. Run `dim off` to restore the colorful waterfront and `tree /` to browse. Escape dismisses the current view or clears the prompt. To leave sushiOS, run `quit` or click Main site.
+
+Choose Theme in the desktop bar or run `theme` to open the palette picker. Pick a preset, edit a swatch, or enter a hex color. The current theme and the last custom palette are saved in the browser. Run `theme list` to see presets, `theme mocha` to switch, `theme set accent #ff9955` to edit, `theme custom` to recall saved colors, and `theme reset` to return to Waterfront. See the [palette definitions](src/lib/palettes.ts) and [license notices](public/theme-licenses.txt).
+
+The [shell](src/lib/sushiShell.ts) simulates commands and files in memory. History lasts for the current terminal session. Run `node --test` with Node 22.18 or newer to check the filesystem, commands, tiling and keyboard shortcuts.
+
+To add a home folder, copy [pets.md](src/content/folders/pets.md) under a new lowercase filename. The filename without `.md` becomes the directory name. Set `title` for the description, use `order` for its position in the tree, and write the README in Markdown. Choose an icon from [the terminal page](src/pages/terminal.astro) or omit `icon` for the folder icon.
 
 ### Add a publication
 

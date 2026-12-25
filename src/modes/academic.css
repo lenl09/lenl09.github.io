@@ -79,6 +79,36 @@ body { font: 16px/1.62 var(--ui); isolation: isolate; }
 .block-section { margin-top: 3rem; }
 .block-section:first-child { margin-top: 0; }
 
+.masthead:has(+ #main > .patch-note) { margin-bottom: 1rem; }
+.patch-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: 1.8rem;
+  padding: .3rem .35rem .3rem 1rem;
+  border: 1px solid #ccddec;
+  border-radius: .45rem;
+  background: #f7faff;
+  font-size: .9rem;
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.patch-note p { padding-block: .45rem; }
+.patch-note strong { color: var(--ink); }
+.patch-note code { font-size: .95em; color: var(--link); background: #e3effa; padding: .06em .32em; border-radius: .25em; }
+.patch-note button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--muted);
+  border-radius: .35rem;
+}
+.patch-note button:is(:hover, :focus-visible) { color: var(--link); background: #e3effa; }
+
 .profile {
   display: grid;
   grid-template-columns: minmax(0,1fr) 24%;

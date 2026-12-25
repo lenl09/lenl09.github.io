@@ -1,0 +1,136 @@
+---
+import { ViewTransitions } from "astro:transitions";
+import BaseHead from "../components/BaseHead.astro";
+import ThemePicker from "../components/ThemePicker.astro";
+import { sections } from "../lib/content";
+import { welcome } from "../lib/sushiShell";
+import "../styles/terminal.css";
+
+const folders = await sections("folders");
+const [greeting, commands, tiling, help] = welcome;
+---
+<!doctype html>
+<html lang="en" data-mode="terminal">
+  <head>
+    <BaseHead title="sushiOS · Terminal" description="Explore Len’s photography, pets and other interests in a personal terminal."/>
+    <ViewTransitions />
+  </head>
+  <body>
+    <canvas id="waterfront" aria-hidden="true"></canvas>
+    <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+      <defs>
+        <symbol id="shell" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+        <symbol id="camera" viewBox="0 0 24 24"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+        <symbol id="paw" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><ellipse cx="4" cy="10" rx="2.2" ry="3"/><ellipse cx="9.2" cy="5.7" rx="2.2" ry="3"/><ellipse cx="15" cy="5.7" rx="2.2" ry="3"/><ellipse cx="20" cy="10" rx="2.2" ry="3"/><path d="M12 10c-3 0-8 6-7 9 1 3 4 1 7 1s6 2 7-1c1-3-4-9-7-9Z"/></g></symbol>
+        <symbol id="gamepad" viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1 7q-1 5-6-1H8q-5 6-6 1l1-7q1-5 4-5ZM6 10.5h4M8 8.5v4m7-1h.2m2.3-2h.2"/></symbol>
+        <symbol id="mountain" viewBox="0 0 24 24"><path d="M1 20 10 4l5 9 3-5 5 12Zm5-9 3 2 2-2 4 2"/></symbol>
+        <symbol id="folder" viewBox="0 0 24 24"><path d="M2 5h8l2 3h10v12H2Z"/></symbol>
+        <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+        <symbol id="headphones" viewBox="0 0 24 24"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></symbol>
+        <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14q5-2 10 0 5-2 10 0V5q-5-2-10 1v13"/></symbol>
+      </defs>
+    </svg>
+    <header class="desktop-bar">
+      <button id="restore-shell" aria-label="Show terminal" title="Show terminal">
+        <svg class="pixel-face" viewBox="0 0 21 17" aria-hidden="true">
+          <path fill="currentColor" d="M1 1h2v1h2v2h2v1h7V4h2V2h2V1h2v6h1v7h-2v2h-3v1H5v-1H2v-2H0V7h1Z"/>
+          <path fill="var(--background)" d="M5 9h2v3H5Zm9 0h2v3h-2Z"/>
+        </svg>
+        <b>sushiOS</b><span>Terminal</span>
+      </button>
+      <div id="programs" role="group" aria-label="Open programs"></div>
+      <div class="clock"><span>Toronto</span><time aria-label="Time in Toronto"></time></div>
+      <button id="theme-toggle" title="Terminal theme" aria-label="Terminal theme" aria-haspopup="dialog" aria-controls="theme-picker">
+        <svg class="line-icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M12 3a9 9 0 1 0 0 18c2.6 0 3.2-1.8 2.1-3.3-1.3-1.7-.2-3.7 1.9-3.7h2c2 0 3-1.4 3-3 0-4.7-4.3-8-9-8Z"/>
+          <path d="M6.7 12h.1m2-4h.1m4.2-.9h.1m3.6 2.3h.1" stroke-width="2.7"/>
+        </svg>
+        <span>Theme</span>
+      </button>
+      <a class="return-link" href="/">
+        <svg class="line-icon" aria-hidden="true"><use href="#book"/></svg>Main site
+      </a>
+    </header>
+
+    <main class="workspace">
+      <div id="window-guide" role="status" hidden>
+        <strong>Windows</strong>
+        <span><kbd>←↓↑→</kbd> focus</span>
+        <span><kbd>Shift+←↓↑→</kbd> move</span>
+        <span><kbd>O</kbd> switch</span>
+        <span><kbd>Z</kbd> zoom</span>
+        <span><kbd>M</kbd> minimize</span>
+        <span><kbd>T</kbd> reset</span>
+        <span><kbd>Esc</kbd> cancel</span>
+      </div>
+      <section class="desktop-window shell-window" aria-label="Personal terminal">
+        <div class="window-bar">
+          <svg class="line-icon" aria-hidden="true"><use href="#shell"/></svg>
+          <span>len@sushiOS: <span data-path>~</span></span>
+          <div class="window-controls">
+            <button data-action="min" aria-keyshortcuts="Alt+M Control+D" title="Minimize (Alt+M or Ctrl+D)" aria-label="Minimize"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14"/></svg></button>
+            <button data-action="max" aria-keyshortcuts="Alt+Enter" title="Maximize (Alt+Enter)" aria-label="Maximize" aria-pressed="false"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg></button>
+
+          </div>
+        </div>
+        <div class="screen" tabindex="-1">
+          <div id="shell-welcome">
+            <p><strong>{greeting}</strong> {commands}</p>
+            <p>{tiling}</p>
+            <p>{help.split(/(\?|\bhelp\b)/).map(part =>
+              part==="?" || part==="help" ? <button data-command={part}>{part}</button> : part
+            )}</p>
+          </div>
+          <div id="directory" aria-label="File browser"></div>
+          <div id="response" aria-live="polite" hidden></div>
+        </div>
+        <form class="prompt" autocomplete="off">
+          <div class="input-row">
+            <label for="shell-input">len<span>@sushiOS</span>:<em>~</em> <b>$</b></label>
+            <div class="input-stack">
+              <span class="ghost-text" aria-hidden="true"></span>
+              <input id="shell-input" aria-label="Terminal command" aria-autocomplete="both" aria-controls="suggestions file-tree" placeholder="Type a command…" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" enterkeyhint="go" maxlength="160"/>
+            </div>
+            <button class="run" aria-label="Run command" title="Run command"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v10H4m6-6-6 6 6 6"/></svg></button>
+          </div>
+          <div id="suggestions" role="group" aria-label="Command suggestions" aria-live="polite" hidden></div>
+          <div class="key-guide">
+            <button type="button" id="browse"><kbd>↑↓</kbd> <span>browse</span></button>
+            <button type="button" id="enter"><kbd>↵</kbd> open</button>
+            <button type="button" id="complete"><kbd>Tab</kbd> complete</button>
+            <button type="button" data-command="help"><kbd>?</kbd> help</button>
+          </div>
+        </form>
+        {["n","e","s","w","nw","ne","sw","se"].map(edge => <span aria-hidden="true" data-edge={edge}></span>)}
+      </section>
+      <template id="window-frame">
+        <section class="desktop-window app-window" tabindex="-1">
+          <div class="window-bar">
+            <svg class="line-icon" aria-hidden="true"><use href="#folder"/></svg>
+            <span class="app-title"></span>
+            <div class="window-controls">
+              <button data-action="min" aria-keyshortcuts="Alt+M" title="Minimize (Alt+M)" aria-label="Minimize"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14"/></svg></button>
+              <button data-action="max" aria-keyshortcuts="Alt+Enter" title="Maximize (Alt+Enter)" aria-label="Maximize" aria-pressed="false"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5"/></svg></button>
+              <button data-action="close" aria-keyshortcuts="Control+D" title="Close program (Ctrl+D)" aria-label="Close program"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+            </div>
+          </div>
+          <div class="screen app-content"></div>
+          {["n","e","s","w","nw","ne","sw","se"].map(edge => <span aria-hidden="true" data-edge={edge}></span>)}
+        </section>
+      </template>
+      <button id="wake" hidden><svg class="line-icon" aria-hidden="true"><use href="#shell"/></svg> Open terminal</button>
+    </main>
+    <ThemePicker />
+    {folders.map(({slug, data, body, Content}) => (
+      <template data-folder={slug} data-title={data.title} data-icon={data.icon} data-body={body.trim()}>
+        <article class="readme"><Content /></article>
+      </template>
+    ))}
+    <script>
+      import { initTerminal } from "../lib/terminal";
+      document.addEventListener("astro:page-load", () => {
+        if (document.querySelector(".shell-window")) initTerminal();
+      });
+    </script>
+  </body>
+</html>

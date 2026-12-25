@@ -50,6 +50,9 @@ export const collections = {
     }) }),
     pages: defineCollection({ schema: z.object({ title: z.string(), description: z.string() }) }),
     interests: defineCollection({ schema: section }),
+    folders: defineCollection({ schema: section.extend({
+        icon: z.string().default("folder"),
+    }) }),
     cv: defineCollection({ schema: section }),
     updates: defineCollection({ schema: ordered.extend({ date: z.coerce.date() }) }),
     publications: defineCollection({ schema: resource.extend({

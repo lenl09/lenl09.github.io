@@ -205,7 +205,12 @@
       if (box.getAttribute("aria-expanded") !== "true") observe();
       else if (!hovering || !event.detail) closeBox();
     };
-    box.onkeydown = event => { if (event.key === "Escape") closeBox(); };
+    box.onkeydown = event => {
+      if (event.key === "Escape" && box.dataset.state !== "closed") {
+        event.preventDefault();
+        closeBox();
+      }
+    };
     box.onblur = closeBox;
 
     function sync() {
@@ -214,10 +219,30 @@
     }
     reduced.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
+    // The terminal is outside BaseLayout, so the persistent box can be unmounted.
+    const unmount = () => {
+      if (box.isConnected) return;
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(flight);
+      reduced.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      document.removeEventListener("astro:after-swap", unmount);
+    };
+    document.addEventListener("astro:after-swap", unmount);
     sync();
   }
 
-  document.querySelectorAll<HTMLButtonElement>(".cat-box").forEach(setupBox);
+  const mounted = new WeakSet<HTMLButtonElement>();
+  function mountBox() {
+    const box = document.querySelector<HTMLButtonElement>(".cat-box");
+    if (box && !mounted.has(box)) {
+      mounted.add(box);
+      setupBox(box);
+    }
+  }
+  mountBox();
+  document.addEventListener("astro:after-swap", mountBox);
 </script>
 
 <style>

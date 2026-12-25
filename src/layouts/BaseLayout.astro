@@ -2,6 +2,7 @@
 import BaseHead from "../components/BaseHead.astro";
 import WaveCat from "../components/WaveCat.astro";
 import CatBox from "../components/CatBox.astro";
+import VimBar from "../components/VimBar.astro";
 import { ViewTransitions } from "astro:transitions";
 import { getProfile } from "../lib/content";
 import "../modes/academic.css";
@@ -51,5 +52,6 @@ const showBackgroundCat = false;
     <div class="cat-corner" transition:persist="cat-box" transition:animate="none">
       <CatBox />
     </div>
+    <VimBar />
   </body>
 </html>

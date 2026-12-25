@@ -1,0 +1,44 @@
+---
+import { colorKeys, presets } from "../lib/palettes";
+---
+
+<dialog id="theme-picker" aria-labelledby="theme-title">
+  <div class="theme-panel">
+    <div class="theme-row">
+      <h2 id="theme-title">Terminal theme</h2>
+      <button id="theme-close" aria-label="Close theme picker" title="Close (Esc)">
+        <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
+      </button>
+    </div>
+    <div class="presets">
+      {Object.entries(presets).map(([id,{name,colors:c}])=>(
+        <button data-preset={id} aria-pressed="false">
+          <span class="swatches" style={{background:c.background}} aria-hidden="true">
+            <b style={{color:c.prompt}}>&gt;_</b>
+            {[c.accent,c.pink,c.link,c.blue,c.prompt].map(color=><i style={{background:color}} />)}
+          </span>
+          <span>{name}</span>
+        </button>
+      ))}
+    </div>
+    <div class="theme-row">
+      <h3>Custom colors</h3>
+      <button id="restore-custom" data-preset="custom" hidden>Use saved colors</button>
+    </div>
+    <div class="theme-colors">
+      {colorKeys.map(key=>(
+        <div>
+          <label for={"color-"+key}>{key}</label>
+          <div class="color-pair">
+            <input type="color" id={"color-"+key} data-color={key} />
+            <input type="text" aria-label={key+" hex"} data-hex={key} maxlength="7" spellcheck="false" autocomplete="off" />
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="theme-row theme-footer">
+      <span role="status" id="theme-status"></span>
+      <a href="/theme-licenses.txt" target="_blank" rel="noreferrer">Credits</a>
+    </div>
+  </div>
+</dialog>
