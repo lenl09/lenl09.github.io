@@ -159,6 +159,36 @@ test("open enters directories like cd and reads files in place",()=>{
   assert.equal(sh.run("cd -").tree,"/home");
 });
 
+test("gallery.app is an executable inside photography, with no home shortcut",()=>{
+  const sh=setup();
+  for (const prefix of ["open ","bash ","source ","src ",""]) {
+    assert.deepEqual(sh.run(prefix+"~/photography/gallery.app"),{app:"gallery.app"});
+    assert.equal(sh.run(prefix+"gallery.app").error,true);
+  }
+  assert.equal(sh.cwd,"/home");
+  assert.equal(sh.run("open photography").tree,"/home/photography");
+  assert.equal(sh.children(sh.cwd)[0].name,"gallery.app");
+  assert.match(sh.run("ls -lF").text,/-r-xr-xr-x .*gallery\.app\*/);
+  assert.match(sh.run("file gallery.app").text,/application/);
+  assert.equal(sh.run("which gallery.app").text,"/home/photography/gallery.app");
+  assert.equal(sh.run("type ./gallery.app").text,"./gallery.app is /home/photography/gallery.app");
+  for (const prefix of ["","./","open ","bash ","source ","src "]) {
+    assert.deepEqual(sh.complete(prefix+"gal"),[prefix+"gallery.app"]);
+    assert.deepEqual(sh.run(prefix+"gallery.app"),{app:"gallery.app"});
+  }
+  assert.deepEqual(sh.complete("cd g"),[]);
+  for (const cmd of ["bash ./gallery.app","/home/photography/gallery.app","/misc/bin/bash gallery.app"]) {
+    assert.deepEqual(sh.run(cmd),{app:"gallery.app"});
+  }
+  assert.match(sh.run("bash --version").text,/simulated/);
+  assert.equal(sh.run("bash").tree,sh.cwd);
+  for (const cmd of ["cd gallery.app","./gallery.app/","./gallery.app | head","./gallery.app extra",
+    "open gallery.app/","bash gallery.app | head","bash README.md","source","src ../pets","src gallery.app extra"]) {
+    assert.equal(sh.run(cmd).error,true,cmd);
+  }
+  assert.equal(sh.cwd,"/home/photography");
+});
+
 test("Tab suggestions and monochrome toggles",()=>{
   const sh=setup();
   assert.deepEqual(sh.complete("cd /mi"),["cd /misc/"]);

@@ -7,6 +7,7 @@ type WindowState = {
   launcher:HTMLButtonElement;
   minimized:boolean;
   used:number;
+  dispose?:()=>void;
 };
 
 /** The standalone shell keeps its waterfront placement. Every opened window joins the grid. */
@@ -122,20 +123,22 @@ export function windows(workspace:HTMLElement, signal:AbortSignal, focus:(keyboa
     if (!apps.size) soloBox=undefined;
     activate(foreground,true,true);
   }
-  function open(name:string, render:(content:HTMLElement)=>void) {
+  function open(name:string, render:(content:HTMLElement)=>void | (()=>void),
+                options:{title?:string; icon?:string; maximized?:boolean}={}) {
     const existing = apps.get(name);
     if (existing) return activate(existing);
     if (!apps.size) soloMax = zoom===shell;
     const panel = frame.content.firstElementChild!.cloneNode(true) as HTMLElement;
     const title = panel.querySelector<HTMLElement>(".app-title")!;
-    title.textContent = "~/"+name;
+    title.textContent = options.title ?? "~/"+name;
+    if (options.icon) panel.querySelector(".window-bar use")!.setAttribute("href","#"+options.icon);
     title.id = "app-title-"+name;
     panel.setAttribute("aria-labelledby",title.id);
-    render(panel.querySelector<HTMLElement>(".app-content")!);
+    const content = panel.querySelector<HTMLElement>(".app-content")!;
     const launcher = document.createElement("button");
     launcher.textContent = name;
     launcher.title = "Show "+name;
-    const win = {name,panel,launcher,minimized:false,used:0};
+    const win:WindowState = {name,panel,launcher,minimized:false,used:0};
     bind(win);
     apps.set(name,win);
     order.push(win);
@@ -143,12 +146,15 @@ export function windows(workspace:HTMLElement, signal:AbortSignal, focus:(keyboa
     workspace.append(panel);
     splits.clear();
     stacked=false;
+    if (options.maximized) zoom=win;
     activate(win,false,true);
+    win.dispose = render(content) || undefined;
   }
   function close(win:WindowState, keyboard=false) {
     if (win===shell) return minimize(win,keyboard);
     order.splice(order.indexOf(win),1);
     apps.delete(win.name);
+    win.dispose?.();
     win.panel.remove();
     win.launcher.remove();
     splits.clear();
@@ -288,7 +294,10 @@ export function windows(workspace:HTMLElement, signal:AbortSignal, focus:(keyboa
   wake.onclick = () => activate(shell);
   const observer = new ResizeObserver(()=>{ if (!dragging) layout(); });
   observer.observe(workspace);
-  signal.addEventListener("abort",()=>observer.disconnect(),{once:true});
+  signal.addEventListener("abort",()=>{
+    observer.disconnect();
+    for (const win of apps.values()) win.dispose?.();
+  },{once:true});
   layout();
   return {
     mod, open, closeApp:()=>close(foreground,true), restore:()=>activate(shell),

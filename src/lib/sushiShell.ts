@@ -1,16 +1,17 @@
 import { changeTheme, colorKeys, defaultTheme, presets, type Theme } from "./palettes.ts";
 
 // All commands operate on this in-memory directory. No host files or processes.
+export const galleryApp = "gallery.app";
 export type Folder = { name: string; title: string; body: string; icon: string };
-type Entry = { path: string; name: string; kind: "dir" | "file" | "bin"; text: string; folder?: Folder; minute: number };
+type Entry = { path: string; name: string; kind: "dir" | "file" | "bin" | "app"; text: string; folder?: Folder; minute: number };
 export type Result = { text?: string; error?: boolean; tree?: string; all?: boolean; depth?: number;
-  file?: string; exit?: boolean; clear?: boolean; dim?: boolean; help?: boolean; theme?: "picker" | "apply" };
+  file?: string; app?: string; exit?: boolean; clear?: boolean; dim?: boolean; help?: boolean; theme?: "picker" | "apply" };
 const manuals: Record<string, [string, string, string?, string?]> = {
   tree: ["tree [-a] [-L N] [DIR]", "Browse directories with arrows and Enter or click a name.", "-a include dotfiles\n-L N limit depth", "tree -L 2 /"],
   ls: ["ls [-aAlh1FrStRd] [PATH ...]", "List directory contents.", "-a include . and .. and hidden files\n-A show hidden files except . and ..\n-l long format\n-h readable sizes\n-1 one per line\n-F append / or *\n-r reverse order\n-S sort by size\n-t newest first\n-R recurse\n-d list the directory itself", "ls -lah /home"],
   cd: ["cd [DIR]", "Change directory. Use ~ for home, .. for parent, - for previous.", "", "cd /misc/bin"],
   pwd: ["pwd [-LP]", "Print the current path.", "-L logical path\n-P physical path (same here)"],
-  open: ["open PATH", "Enter a directory or read a file in this terminal.", "", "open ~/pets/README.md"],
+  open: ["open PATH", "Enter a directory, read a file or launch an application.", "", "open ~/photography/gallery.app"],
   cat: ["cat [-ns] FILE ...", "Read text files or piped text.", "-n number lines\n-s squeeze blank lines", "cat /misc/etc/os-release"],
   head: ["head [-n N] [FILE]", "Print the first 10 lines by default.", "-n N choose line count", "history | head -n 3"],
   tail: ["tail [-n N] [FILE]", "Print the last 10 lines by default.", "-n N choose line count"],
@@ -29,7 +30,8 @@ const manuals: Record<string, [string, string, string?, string?]> = {
   printenv: ["printenv [NAME ...]", "Read the virtual environment.", "", "printenv HOME USER"],
   basename: ["basename PATH [SUFFIX]", "Print the last component of a path.", "", "basename /home/pets/README.md .md"],
   dirname: ["dirname PATH ...", "Print each path without its last component."],
-  bash: ["bash [--version]", "Show the sushiOS shell or its version.", "--version show the simulated shell version"],
+  bash: ["bash [APP | --version]", "Open the sushiOS shell or launch an application.", "--version show the simulated shell version", "bash ~/photography/gallery.app"],
+  source: ["source APP", "Launch a sushiOS application by path. The shortcut is src.", "", "source ~/photography/gallery.app"],
   uname: ["uname [-asnrmo]", "Show virtual system information.", "-a all fields\n-s kernel\n-n host\n-r release\n-m architecture\n-o operating system"],
   date: ["date [-uI]", "Show Toronto time.", "-u UTC\n-I calendar date"],
   history: ["history [N]", "Show this session’s last N commands."],
@@ -63,7 +65,7 @@ export class Shell {
   files = new Map<string,Entry>();
   aliases = new Map<string,string>([
     ["?","help"],["home","tree"],["back","tree"],["dir","ls"],["cls","clear"],
-    ["mono","dim"],["monochrome","dim"]
+    ["mono","dim"],["monochrome","dim"],["src","source"]
   ]);
   commands = Object.keys(manuals);
   constructor(folders: Folder[]) {
@@ -74,6 +76,7 @@ export class Shell {
     add("/misc", "dir");
     for (const folder of folders) {
       add(home+"/"+folder.name,"dir","",folder);
+      if (folder.name==="photography") add(home+"/photography/"+galleryApp,"app","Open photo gallery");
       add(home+"/"+folder.name+"/README.md","file",folder.body);
     }
     add(home+"/.bashrc","file","export USER=len\nexport HOME=/home\nexport PATH=/misc/bin\nalias dir=ls");
@@ -117,10 +120,13 @@ export class Shell {
     const words = current.split(/\s+/);
     const part = words.pop()!;
     const before = value.slice(0,value.length-part.length);
-    const command = words[0];
+    const command = this.aliases.get(words[0]) ?? words[0];
     let choices:string[];
     if ((!command && !part.includes("/")) || ["man","help","which","type"].includes(command)) {
       choices = this.commands.filter(c => c.startsWith(part));
+      if ((!command || command==="which" || command==="type") && part) {
+        choices.push(...this.children(this.cwd).filter(f=>f.kind==="app" && f.name.startsWith(part)).map(f=>f.name));
+      }
       if (part && !choices.length) choices = [...this.aliases.keys()].filter(c => c.startsWith(part));
     } else if (command==="theme" && !part.startsWith("-")) {
       const names = ["list",...Object.keys(presets),"custom","set","reset"];
@@ -134,6 +140,7 @@ export class Shell {
       const tail = part.slice(prefix.length);
       choices = this.children(this.path(prefix || "."),tail.startsWith("."))
         .filter(f => f.name.startsWith(tail) && (!["cd","tree"].includes(command) || f.kind === "dir"))
+        .filter(f => !["bash","source"].includes(command) || f.kind==="dir" || f.kind==="app")
         .map(f => prefix+f.name+(f.kind === "dir" ? "/" : ""));
       if (part === "~" || part === "..") choices.unshift(part+"/");
     }
@@ -162,6 +169,11 @@ export class Shell {
         if (groups.length > 1 && !/^(ls|cat|pwd|grep|wc|head|tail|sort|uniq|echo|date|history|find|whoami|hostname|uname|which|file|type|man|env|printenv|basename|dirname)$/.test(name))
           throw new Error(name+": use text commands in a pipeline");
         const args = group.slice(1);
+        if (this.files.get(path)?.kind==="app") {
+          const app = this.entry(raw);
+          if (args.length) throw new Error("Usage: "+raw);
+          return {app:app.name};
+        }
         if (name === "ls" && i < groups.length-1) args.unshift("-1");
         result = this.execute(name,args,i ? result.text : undefined);
       }
@@ -225,7 +237,13 @@ export class Shell {
         if (has("k") && arg) return lines(Object.entries(manuals).map(([name,m])=>name+" — "+m[1])
           .filter(line=>line.toLowerCase().includes(arg.toLowerCase())));
         return {text:this.manual(arg || "man")};
-      case "bash": return {tree:this.cwd};
+      case "bash": case "source": {
+        if (cmd==="bash" && !rest.length) return {tree:this.cwd};
+        if (rest.length!==1) throw new Error("Usage: "+manuals[cmd][0]);
+        const app = this.entry(arg);
+        if (app.kind!=="app") throw new Error(arg+": not a sushiOS application");
+        return {app:app.name};
+      }
       case "printenv": case "env": {
         const env = this.environment;
         return lines(rest.length ? rest.filter(k=>Object.hasOwn(env,k)).map(k=>env[k]) :
@@ -274,6 +292,7 @@ export class Shell {
           arg || (cmd === "cd" ? home : this.cwd);
         const f = this.entry(dest);
         if (cmd === "open") {
+          if (f.kind === "app") return {app:f.name};
           if (f.kind === "bin") return {text:this.manual(f.name)};
           if (f.kind === "file") return {file:f.path,text:f.text};
         }
@@ -287,9 +306,10 @@ export class Shell {
         const long = has("l"), all = has("a") || has("A");
         const size = (f:Entry) => f.kind === "dir" ? 4096 : bytes(f.text);
         const describe = (f:Entry, name:string) => {
-          const suffix = has("F") ? f.kind === "dir" ? "/" : f.kind === "bin" ? "*" : "" : "";
+          const executable = f.kind === "bin" || f.kind === "app";
+          const suffix = has("F") ? f.kind === "dir" ? "/" : executable ? "*" : "" : "";
           if (!long) return name+suffix;
-          const mode = f.kind === "dir" ? "dr-xr-xr-x" : f.kind === "bin" ? "-r-xr-xr-x" : "-r--r--r--";
+          const mode = f.kind === "dir" ? "dr-xr-xr-x" : executable ? "-r-xr-xr-x" : "-r--r--r--";
           const owner = f.path.startsWith(home) ? "len " : "root";
           const amount = has("h") && size(f)>=1024 ? (size(f)/1024).toFixed(1)+"K" : String(size(f));
           const links = f.kind === "dir" ? this.children(f.path,true).filter(entry=>entry.kind==="dir").length+2 : 1;
@@ -331,12 +351,13 @@ export class Shell {
         return lines(rest.map(name=>{
           if (cmd==="file") {
             const kind = this.entry(name).kind;
-            return name+": "+({dir:"directory",file:"UTF-8 text",bin:"sushiOS virtual executable"})[kind];
+            return name+": "+({dir:"directory",file:"UTF-8 text",bin:"sushiOS virtual executable",app:"sushiOS application"})[kind];
           }
           const alias = this.aliases.get(name) ?? name;
           if (cmd==="type" && alias!==name) return name+" is an alias for "+alias;
-          const path = bin+"/"+alias;
-          if (this.files.get(path)?.kind !== "bin") throw new Error(name+": not found");
+          const entry = this.files.get(this.path(name));
+          const path = entry?.kind==="app" ? this.entry(name).path : bin+"/"+alias;
+          if (!this.files.has(path)) throw new Error(name+": not found");
           return (cmd==="type" ? name+" is " : "")+path;
         }));
       }

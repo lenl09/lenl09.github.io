@@ -1,0 +1,490 @@
+/* The gallery and its close-ups share lighting and frame settings. */
+.screen.gallery {
+  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Mono", Consolas, monospace;
+  --ink: #242421;
+  --paper: #f8f7f3;
+  --margin: clamp(20px, 6.4cqw, 140px);
+  --muted: #535350;
+  --button: #29292e12;
+  --shadow: #221f1c42;
+  --wall-color: #272830;
+  --paint: color-mix(in srgb,var(--wall-color) 93%,black);
+  --light: color-mix(in srgb,var(--wall-color) 60%,white);
+  --spot: #fffefa8c;
+  --cast: #211b1938;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23grain)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+  container: gallery / size;
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  color-scheme: light;
+  background: var(--paint);
+  font: 400 14px/1.4 var(--sans);
+}
+.gallery.dark-wall {
+  color-scheme: dark; color: #faf8f4;
+  --muted: #e1e1e5;
+  --button: #fff2d917;
+  --shadow: #0009;
+  --paint: color-mix(in srgb,var(--wall-color) 79%,black);
+  --light: color-mix(in srgb,var(--wall-color) 94%,white);
+  --spot: #fffffa1c;
+  --paper: #eae6df;
+  --cast: #05040863;
+}
+.gallery[data-light=warm] {
+  --light: color-mix(in srgb,var(--wall-color),#ffeac3 38%);
+  --spot: #fff0d0ac;
+  --cast: #4222074a;
+}
+.gallery.dark-wall[data-light=warm] {
+  --light: color-mix(in srgb,var(--wall-color),#ffbb61 12%);
+  --spot: #ffcc7c3d;
+}
+.gallery[data-light=spot] {
+  --paint: color-mix(in srgb,var(--wall-color) 72%,black);
+  --light: color-mix(in srgb,var(--wall-color) 86%,black);
+  --spot: #ffffffef;
+  /* Ease the light down to zero before neighbouring cones meet. */
+  --falloff: var(--spot) 4%,
+    color-mix(in srgb,var(--spot) 78%,transparent) 30%,
+    color-mix(in srgb,var(--spot) 40%,transparent) 55%,
+    color-mix(in srgb,var(--spot) 14%,transparent) 73%,
+    color-mix(in srgb,var(--spot) 3%,transparent) 88%,
+    transparent 100%;
+  --cast: #18120c61;
+}
+.gallery.dark-wall[data-light=spot] {
+  --paint: color-mix(in srgb,var(--wall-color) 22%,#02050a);
+  --light: color-mix(in srgb,var(--wall-color) 54%,#06070a);
+  --spot: color-mix(in srgb,var(--wall-color) 71%,#b2e1ff);
+  --cast: #020305a1;
+}
+.gallery[data-light=off] {
+  --paint: #0a0b0f;
+  --light: #292931;
+  --spot: #ffebbe16;
+  --paper: #e2ded3;
+}
+.gallery button { color: inherit; font: inherit; -webkit-tap-highlight-color: transparent; }
+.gallery button:focus-visible, .gallery [tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.gallery button:active { opacity: .78; }
+
+.photo-overview {
+  height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: #99978e80 transparent;
+  padding: 0 var(--margin) calc(var(--margin) + 30px);
+  background: radial-gradient(ellipse 77% 113% at 48% 23%, var(--light), var(--paint));
+}
+.photo-overview::before, .photo-wall::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  opacity: .045; mix-blend-mode: multiply; background: var(--grain);
+}
+.photo-heading {
+  display: flex; align-items: center; gap: 14px 2cqw; justify-content: space-between;
+  flex-wrap: wrap; padding-block: clamp(26px,3cqw,60px) clamp(30px,4.3cqw,80px);
+  position: relative; z-index: 1;
+}
+.gallery .photo-heading h1 {
+  color: inherit; margin: 0; font: 400 clamp(34px,3.55cqw,76px)/1 var(--serif);
+  letter-spacing: -.052em;
+}
+.photo-sort span { min-width: 4.4em; text-align: left; }
+.photo-sort[value=newest] .sort-up, .photo-sort[value=oldest] .sort-down { display: none; }
+.photo-sort:not([value=gallery]) { background: var(--button); }
+.photo-filters { display: flex; gap: clamp(12px,1.9cqw,38px); align-items: baseline; flex-wrap: wrap; margin-left: auto; }
+.photo-filters button {
+  padding: 10px 0; font-size: clamp(13px,1.06cqw,16px); font-weight: 500; color: var(--muted);
+  white-space: nowrap; border-bottom: 1px solid transparent;
+}
+.photo-filters sup { font: 400 .72em/1 var(--mono); margin-left: .45em; top: -.55em; }
+.photo-filters button:hover, .photo-filters [aria-pressed=true] { color: inherit; }
+.photo-filters [aria-pressed=true] { border-bottom-color: currentColor; }
+.photo-sheet {
+  --row-gap: clamp(35px,3.5cqw,72px);
+  isolation: isolate; display: flex; flex-wrap: wrap;
+  gap: var(--row-gap) clamp(17px,2.65cqw,60px); justify-content: center;
+}
+.photo-sheet button {
+  display: grid; align-items: center; position: relative; cursor: zoom-in;
+  scroll-margin-block: 26px; min-width: 0; grid-template-columns: minmax(0,1fr);
+}
+/* Light falls from above each row and spills onto the surrounding wall. */
+.photo-sheet button::before {
+  content: ""; position: absolute; z-index: -1; inset: -50% -42% -20%; pointer-events: none;
+  background: radial-gradient(ellipse closest-side, var(--spot), transparent);
+}
+[data-light=spot] .photo-sheet button::before {
+  inset: -74% -39% -43%;
+  background: radial-gradient(ellipse closest-side,var(--falloff));
+}
+[data-light=warm] .photo-sheet button::before {
+  background: radial-gradient(ellipse closest-side at 34% 40%,var(--spot),transparent);
+}
+.photo-mount {
+  /* Keep cast shadows proportional to the print, even on a narrow rail. */
+  --scale: calc(var(--mat) / var(--mat-ratio) * .25);
+  --rail: max(2px, var(--scale) * .225);
+  --edge: clamp(1px, var(--rail) * .26, 5px);
+  --drop: clamp(6px, var(--scale) * .46, 30px);
+  --lip: #09090b;
+  --board: linear-gradient(160deg,#faf9f5,#f2f1ec);
+  --reflection: calc(43% + 21% * var(--across));
+  --drift: calc(.1 - .38 * var(--across));
+  display: block; position: relative; box-sizing: border-box; padding: var(--mat);
+  /* Fine matte grain on the black rails, falling into shade at the bottom. */
+  background:
+    linear-gradient(155deg,#29292d66,#10101388),
+    var(--grain),
+    radial-gradient(ellipse at var(--reflection) 0%,#343538,#1d1e21 65%,#111114);
+  background-blend-mode: normal, soft-light, normal;
+  /* Front edge, projecting bottom lip, contact shadow and downward cast. */
+  box-shadow:
+    inset 1px 0 #ffffff20, inset -1px 0 #0006, inset 0 -1px #0006,
+    calc(var(--drift) * var(--edge)) var(--edge) var(--lip),
+    0 var(--edge) calc(var(--edge) * 2.5) #14110f52,
+    0 calc(var(--drop) * .45) var(--drop) var(--shadow),
+    calc(var(--drift) * var(--drop)) var(--drop) calc(var(--drop) * .26) calc(-.08 * var(--drop)) var(--cast);
+  transition: transform .3s;
+}
+/* A broad reflection on the top rail stops at the two mitred corners. */
+.photo-mount::after {
+  content: ""; position: absolute; inset: 0 0 auto; height: var(--rail); pointer-events: none;
+  clip-path: polygon(0 0,100% 0,calc(100% - var(--rail)) 100%,var(--rail) 100%);
+  background:
+    linear-gradient(#ffffff21,transparent 38%,#0004),
+    radial-gradient(ellipse 39% 170% at var(--reflection) 0%,#ffffff40,transparent);
+  box-shadow: inset 0 1px #ffffff2b, inset 0 -1px #0005;
+}
+.photo-mount::before {
+  content: ""; position: absolute; inset: var(--rail); pointer-events: none;
+  background: url("./mat-paper.svg") 0 0 / 144px 144px, var(--board);
+  background-blend-mode: multiply, normal;
+  /* The raised frame casts a soft shadow across the recessed paper. */
+  box-shadow:
+    inset 0 0 2px #211b1452,
+    inset calc(var(--edge) * .55) var(--edge) calc(var(--edge) * 1.6) #211b1566,
+    0 1px #ffffff21, 0 -1px #0007;
+}
+.photo-mount img {
+  display: block; position: relative; width: 100%; height: auto; background: #c4bfb4;
+  /* Opposing edges of the opening catch different amounts of light. */
+  box-shadow: 0 -1px 1px #302b2466, -1px 0 #302b2424, 0 1px 1px white, 1px 0 white;
+}
+[data-light=warm] .photo-mount {
+  --drift: calc(.46 - .24 * var(--across));
+  --reflection: 23%;
+  --board: linear-gradient(155deg,#fffbf3,#f4ebd9);
+}
+[data-light=spot] .photo-mount {
+  --drop: clamp(8px, var(--scale) * .58, 34px);
+  --drift: calc(-.5 * var(--across));
+}
+[data-light=off] .photo-mount::after { opacity: .45; }
+
+/* Run the oak grain along the rails, meeting at 45 degrees at each corner. */
+[data-frame=oak] .photo-mount { --rail: max(2px, var(--mat) * .165); }
+[data-frame=float] .photo-mount {
+  --rail: calc(var(--mat) * .72);
+  --board: linear-gradient(155deg,#34261d,#766356);
+}
+:is([data-frame=oak],[data-frame=float]) .photo-mount {
+  --lip: #897562;
+  --oak: url("./oak-grain.svg");
+  background:
+    var(--grain),var(--oak) 0 0 / 82px 1460px,
+    linear-gradient(105deg,#e4c9aa,#f4dabb 21%,#d7b898 79%,#e5c4a0);
+  background-blend-mode: soft-light,multiply,normal;
+}
+.gallery:is([data-frame=oak],[data-frame=float]) .photo-mount::after {
+  --far: calc(100% - var(--rail));
+  height: 100%; opacity: 1;
+  clip-path: polygon(0 0,100% 0,var(--far) var(--rail),var(--rail) var(--rail),
+    var(--rail) var(--far),var(--far) var(--far),100% 100%,0 100%,
+    var(--rail) var(--far),var(--rail) var(--rail));
+  background:
+    var(--grain),var(--oak) 0 0 / 1340px 82px,
+    linear-gradient(#f3dabc,#d6b695);
+  background-blend-mode: soft-light,multiply,normal;
+}
+[data-frame=float] .photo-mount img {
+  box-shadow: 0 1px 2px #000b, 0 var(--edge) calc(var(--edge) * 1.4) #120b0799;
+}
+[data-frame=slim] .photo-mount {
+  --rail: var(--mat);
+}
+[data-frame=slim] .photo-mount::before { display: none; }
+[data-frame=slim] .photo-mount img { box-shadow: 0 0 1px 1px #09090980; }
+
+[data-frame=salon] .photo-mount {
+  --rail: max(2px, var(--mat) * .195);
+  --board: linear-gradient(155deg,var(--board-color),color-mix(in srgb,var(--board-color) 86%,black));
+}
+[data-frame=salon] [data-board=linen] { --board-color: #d7c3ac; }
+[data-frame=salon] [data-board=slate] { --board-color: #56637a; }
+[data-frame=salon] [data-board=navy] { --board-color: #303e62; }
+[data-frame=salon] [data-board=clay] { --board-color: #8c4640; }
+[data-frame=salon] [data-board=charcoal] { --board-color: #2d2d32; }
+[data-frame=salon] .photo-mount img {
+  box-shadow: 0 -1px 1px #17130d99, -1px 0 #17130d33, 0 1px 1px #ffffff73, 1px 0 #ffffff52;
+}
+.unframed .photo-mount { padding: 0; background: transparent; box-shadow: none; }
+.unframed .photo-mount img { box-shadow: none; }
+.unframed .photo-mount::before, .unframed .photo-mount::after { display: none; }
+.photo-mount small {
+  position: absolute; top: calc(100% + min(var(--drop) + 3px, var(--row-gap) - 20px));
+  right: 0; color: var(--muted);
+  display: flex; align-items: center; gap: .4em;
+  font: 11px/1 var(--mono);
+}
+.photo-mount small::before {
+  content: ""; width: .8em; height: .62em; margin-bottom: 1px;
+  border: 1px solid; box-shadow: -1px 1px var(--paint), -2px 2px;
+}
+.photo-sheet button:focus-visible { outline: 0; }
+.photo-sheet button:focus-visible .photo-mount { outline: 2px solid currentColor; outline-offset: 6px; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .photo-sheet button:hover .photo-mount { transform: translateY(-2px) scale(1.015); }
+}
+@container gallery (min-width: 1201px) and (max-width: 1360px) {
+  .photo-heading { column-gap: 1.35cqw; }
+  .photo-filters { gap: 1.35cqw; }
+  .gallery .photo-heading h1 { font-size: 3.4cqw; }
+}
+@container gallery (max-width: 1200px) {
+  .photo-heading { gap: 10px; }
+  .photo-filters { order: 1; width: 100%; gap: 0 clamp(12px,3.6cqw,28px); }
+}
+@container gallery (max-width: 660px) {
+  .photo-heading .display-tools button { padding-inline: 6px; min-width: 38px; }
+  .photo-heading .display-tools span, .photo-heading [data-tool=light] i { display: none; }
+}
+@container gallery (max-width: 590px) {
+  .photo-heading { padding-block: 24px 28px; }
+  .photo-filters { justify-content: space-between; gap: 0 8px; }
+  .photo-filters sup { display: none; }
+  .photo-filters button { font-size: clamp(11px,3.3cqw,14px); }
+  .gallery .photo-heading h1 { font-size: clamp(19px,10.25cqw - 16px,34px); }
+}
+@container gallery (max-width: 350px) {
+  .photo-heading { column-gap: 3px; }
+  .photo-heading .display-tools button { min-width: 34px; }
+}
+
+/* One overhead light per column. The unlit wall has a cool undertone. */
+.photo-wall {
+  --nav: clamp(54px,8cqw,150px);
+  isolation: isolate; position: relative; height: 100%; display: grid;
+  grid-template: clamp(50px,9cqh,76px) minmax(0,1fr) auto / minmax(0,1fr);
+  background: radial-gradient(ellipse 70% 112% at 50% 38%, var(--light), var(--paint) 80%);
+}
+.photo-wall::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(ellipse 50% 82% at 50% 22%, var(--spot),transparent);
+  background-size: calc(100% / var(--columns,1)) 100%;
+  background-repeat: repeat-x;
+}
+.photo-wall::after { z-index: -1; }
+[data-light=spot] .photo-wall::before {
+  background-image: radial-gradient(ellipse 50% 75% at 50% 41%,var(--falloff));
+}
+[data-light=warm] .photo-wall::before {
+  background-image: radial-gradient(ellipse 42% 80% at 43% 24%,var(--spot),transparent);
+}
+[data-light=off] .photo-wall {
+  background: radial-gradient(ellipse 70% 92% at 50% 40%, #191b21, #0c0d12 64%, #06070a);
+}
+[data-light=off] .photo-wall::before { opacity: 0; }
+.photo-wall svg, .photo-heading svg {
+  width: 20px; height: 20px; fill: none; stroke: currentColor;
+  stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+}
+.wall-tools {
+  display: flex; align-items: center; gap: clamp(2px,1.15cqw,20px); position: relative;
+  padding-inline: clamp(10px,2.3cqw,48px); user-select: none;
+}
+.display-tools { display: flex; align-items: center; gap: clamp(1px,.7cqw,14px); }
+.wall-tools .display-tools { margin-left: auto; }
+.wall-tools button, .display-tools button {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 42px; min-height: 42px;
+  font-weight: 500; padding: 0 11px; border-radius: 5px; font-size: 14px;
+}
+.wall-tools button:hover, .wall-arrow:hover, .display-tools button:hover { background: var(--button); }
+.gallery [data-tool=frame][aria-pressed=false] svg path { display: none; }
+.gallery [data-tool=frame][aria-pressed=false] { color: var(--muted); }
+.wall-number { position: absolute; left: 50%; transform: translateX(-50%); font: 13px/1 var(--mono); letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+.display-tools [data-tool=light] i {
+  width: 36px; height: 20px; padding: 3px; border-radius: 12px; background: #343436;
+  box-shadow: inset 0 1px 3px #0003; transition: background .4s;
+}
+.display-tools [data-tool=light] i::after {
+  content: ""; display: block; width: 14px; height: 14px; border-radius: 50%;
+  transform: translateX(16px); background: #fffff6; box-shadow: 0 1px 3px #0004; transition: transform .25s;
+}
+.display-tools [data-tool=light][aria-checked=false] i { background: #6d7177; }
+.display-tools [data-tool=light][aria-checked=false] i::after { transform: none; }
+
+.exhibit {
+  margin: 1.75cqh var(--nav) 0; display: flex; min-height: 0; min-width: 0;
+  touch-action: pan-y pinch-zoom;
+}
+.print-space { flex: 1; min-height: 0; min-width: 0; position: relative; align-self: stretch; user-select: none; }
+.print { position: absolute; cursor: zoom-in; }
+.print img { width: 100%; height: 100%; background-size: 100% 100%; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .print:not(:only-child):hover { transform: translateY(-2px) scale(1.015); }
+}
+.wall-title {
+  text-align: center; padding: clamp(28px,6.5cqh,54px) var(--nav) clamp(20px,4.2cqh,52px);
+  text-wrap: balance;
+}
+.wall-title h2 { font: italic 400 clamp(24px,4.4cqh,44px)/1.08 var(--serif); letter-spacing: -.018em; }
+.wall-title h2 small {
+  display: inline-block; margin-inline-start: .8em; color: var(--muted);
+  font: 400 clamp(11px,.46em,16px)/1 var(--sans); letter-spacing: .055em;
+}
+.wall-title p {
+  max-width: 68ch; margin: 8px auto 0; color: var(--muted);
+  font-size: clamp(14px,1.85cqh,17px); line-height: 1.48;
+}
+.wall-title p:empty { display: none; }
+.photo-wall .wall-arrow {
+  position: absolute; grid-row: 2 / 3; top: 50%; transform: translateY(-50%); display: grid; place-items: center;
+  width: clamp(44px,4cqw,62px); aspect-ratio: 1; border-radius: 50%; color: var(--muted);
+}
+.wall-arrow[data-tool=previous] { left: calc(var(--nav)/2); translate: -50% 0; }
+.wall-arrow[data-tool=next] { right: calc(var(--nav)/2); translate: 50% 0; }
+.wall-arrow svg { width: 28px; height: 28px; stroke-width: 1.25; }
+
+/* The enlarged photograph sits above the entire desktop, even in split view. */
+.photo-zoom {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: 0; overflow: hidden;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  background: #090a0efb; backdrop-filter: blur(6px);
+  overscroll-behavior: contain; touch-action: none;
+}
+.photo-zoom::backdrop { background: transparent; }
+.photo-zoom button {
+  display: grid; place-items: center; width: 100%; height: 100%;
+  cursor: zoom-out; user-select: none; touch-action: none;
+}
+.photo-zoom button.magnified { cursor: grab; }
+.photo-zoom button.magnified:active { cursor: grabbing; }
+.gallery .photo-zoom button:active { opacity: 1; }
+.gallery .photo-zoom button:focus-visible { outline: 1px solid #ffffff40; outline-offset: -1px; }
+.photo-zoom img {
+  pointer-events: none;
+  display: block; width: min(96vw,94vh * var(--ratio)); width: min(96vw,94dvh * var(--ratio));
+  height: auto; aspect-ratio: var(--ratio); background-size: 100% 100%;
+  box-shadow: 0 3px 8px #0005, 0 14px 42px #0009;
+}
+
+/* The miniature print becomes the foot of the full label. Its hit area stays put. */
+.label-stand {
+  position: absolute; left: var(--x); top: var(--y); z-index: 2;
+  --mini: 76px;
+  --card-edge: var(--nav);
+  --card-width: min(312px,100cqw - 2 * var(--card-edge));
+  --card-left: min(0px,100cqw - var(--x) - var(--card-width) - var(--card-edge));
+  --inset: clamp(18px,1.65cqw,27px);
+  color: var(--ink); color-scheme: light;
+  filter: drop-shadow(0 2px 1px #170e0766) drop-shadow(1px 5px 6px var(--shadow));
+}
+.label-stand button[data-tool=details] {
+  display: block; position: relative; width: var(--mini); height: calc(var(--mini) * .92);
+  text-align: left; font-family: Arial, sans-serif;
+}
+.label-paper, .museum-label {
+  position: absolute; background: var(--grain), var(--paper); background-blend-mode: soft-light;
+}
+.label-paper {
+  inset: 0; box-shadow: inset 0 1px #fff9, inset 1px 0 #fff5, 0 1px #958979;
+}
+.label-print {
+  position: absolute; inset: 15% 13%;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.label-print i { height: 2px; background: currentColor; opacity: .47; }
+.label-print i:first-child { width: 79%; height: 4px; opacity: .87; }
+.label-print i:nth-child(2) { width: 42%; margin-bottom: 10%; opacity: .67; }
+.label-print i:nth-child(4) { width: 92%; }
+.label-print i:nth-child(6) { width: 64%; }
+.label-print i:last-child { width: 36%; margin-top: 10%; opacity: .64; }
+.label-foot {
+  position: absolute; inset: 0 var(--inset); display: flex; align-items: center; gap: .7em;
+  font-size: 12px; line-height: 1; font-weight: 600;
+}
+.label-foot svg { width: 1.55em; height: 1.55em; fill: currentColor; stroke: none; }
+.label-foot path { fill: none; stroke: var(--paper); stroke-width: 2; }
+.label-stand [aria-expanded=true] .label-paper {
+  left: var(--card-left); width: var(--card-width); box-shadow: 0 1px #958979;
+}
+.label-stand [aria-expanded=true] .label-print, .label-stand [aria-expanded=false] .label-foot { display: none; }
+.label-action { margin-left: auto; font-weight: 500; }
+.label-paper:hover .label-action { text-decoration: underline; text-underline-offset: 3px; }
+.dark-wall .label-stand [aria-expanded=false]:focus-visible { outline-color: #f1eadf; }
+.label-stand button[aria-expanded=true]:focus-visible { outline: none; }
+.label-stand button:focus-visible .label-action { outline: 2px solid currentColor; outline-offset: 4px; }
+.gallery .museum-label:focus-visible { outline-offset: -4px; }
+.museum-label {
+  bottom: 100%; width: var(--card-width); left: var(--card-left);
+  max-height: calc(var(--y) - 8px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  padding: var(--inset) var(--inset) 0; box-shadow: inset 0 1px #fff9;
+  font: clamp(13px,1cqw,15px)/1.35 Arial, sans-serif;
+}
+.museum-label h3 { font: 500 clamp(22px,1.8cqw,30px)/1.2 Arial, sans-serif; letter-spacing: -.025em; }
+.museum-label small { font-size: .94em; display: block; margin-top: .4em; color: #544f47; }
+.museum-label dl {
+  margin-top: 1.3em; font-size: .96em;
+  display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: .7em 1em;
+}
+.museum-label dt { font-weight: 600; }
+.museum-label ol { margin-top: .75em; }
+.museum-label button { padding-block: .65em; text-align: left; white-space: pre-wrap; width: 100%; }
+.museum-label button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@container gallery (max-width: 900px) {
+  .wall-tools button { padding-inline: 7px; }
+  .wall-tools button:not([data-tool=gallery]) span { display: none; }
+}
+@container gallery (max-width: 675px) {
+  .label-stand { --mini: 58px; }
+  .wall-title p { font-size: 13px; }
+}
+@container gallery (max-width: 675px) and (min-height: 400px) {
+  .photo-wall { --nav: 47px; }
+  .exhibit { margin: 1.2cqh 5cqw 0; }
+  .photo-wall .wall-arrow { grid-row: 3 / 4; }
+  .label-stand { --card-edge: 12px; }
+  .wall-title { padding-block: 5.5cqh 3.5cqh; }
+}
+@container gallery (max-width: 600px) {
+  .wall-tools button span { display: none; }
+  .wall-tools [data-tool=light] { gap: 6px; }
+  .wall-number { position: static; transform: none; font-size: 11px; margin-left: 5px; }
+}
+@container gallery (max-width: 360px) {
+  .wall-tools [data-tool=light] i { display: none; }
+  .wall-tools { padding-inline: 4px; gap: 1px; }
+  .wall-number { letter-spacing: 0; margin: 0; }
+}
+@container gallery (max-height: 399px) {
+  .photo-wall { --nav: 44px; grid-template-rows: 42px minmax(0,1fr) auto; }
+  .exhibit { margin-block: 0; }
+  .wall-title { padding: 6cqh 14px 12px; }
+  .wall-title h2 { font-size: 20px; }
+  .wall-title p { font-size: 12px; line-height: 1.32; margin-top: 4px; max-width: 90ch; }
+  .label-stand { --mini: 48px; --inset: 12px; }
+  .museum-label { font-size: 12px; }
+  .museum-label dl { gap: .4em 1em; margin-top: .65em; }
+}
+@container gallery (max-height: 220px) {
+  .photo-wall { grid-template-rows: 34px minmax(0,1fr) auto; }
+  .wall-tools button { min-height: 32px; }
+  .wall-title { padding: 4px 10px 6px; }
+  .wall-title h2 { font-size: 17px; }
+  .wall-title p { font-size: 11px; line-height: 1.2; margin-top: 2px; }
+}

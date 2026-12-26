@@ -1,0 +1,247 @@
+# The gallery follows this order. Photos with the same group share one wall.
+# Leave album and group out for an unfiled print. Camera and label fields are optional.
+# originalSize is the source resolution before resizing for the web.
+photos:
+  - id: sundown
+    width: 1707
+    height: 2560
+    originalSize: 3456 × 5184 px
+    title: Sundown
+    date: "2018-05-19"
+    camera: Canon EOS 60D
+    lens: 17–70mm
+    exposure: 54 mm · f/4 · 1/800 s · ISO 320
+
+  - id: east-river
+    width: 2560
+    height: 1440
+    originalSize: 3456 × 1944 px
+    title: East River
+    album: NYC 2016
+    location: New York City
+    date: "2016-08-08"
+    camera: Canon EOS 60D
+    exposure: 50 mm · f/2.2 · 1/8000 s · ISO 100
+
+  - id: drift
+    width: 2560
+    height: 1707
+    originalSize: 6000 × 4000 px
+    title: Drift
+    album: Clownfish
+    group: Clownfish
+    location: Nha Trang, Vietnam
+    date: "2019-07-17"
+    camera: Sony α6300
+    lens: 56mm F1.4 DC DN | Contemporary 018
+    exposure: 56 mm · f/2 · 1/640 s · ISO 640
+
+  - id: hollow
+    width: 1707
+    height: 2560
+    originalSize: 2921 × 4381 px
+    title: In the Hollow
+    album: Birds
+    group: Birds
+    location: Vinpearl Land, Nha Trang
+    date: "2019-07-18"
+    camera: Sony α6300
+    lens: 56mm F1.4 DC DN | Contemporary 018
+    exposure: 56 mm · f/1.4 · 1/4000 s · ISO 100
+
+  - id: headlines
+    width: 2560
+    height: 1440
+    originalSize: 5184 × 2916 px
+    title: The Day’s News
+    date: "2018-05-19"
+    camera: Canon EOS 60D
+    lens: 17–70mm
+    exposure: 34 mm · f/3.5 · 1/1250 s · ISO 250
+
+  - id: courtyard
+    width: 2560
+    height: 1440
+    originalSize: 4032 × 2268 px
+    title: The Courtyard
+
+  - id: underpass
+    width: 1707
+    height: 2560
+    originalSize: 3456 × 5184 px
+    title: Underpass
+    location: Richmond
+    date: "2018-12-04"
+    camera: Canon EOS 60D
+    lens: EF-S 18–135mm f/3.5–5.6 IS
+    exposure: 38 mm · f/4.5 · 1/500 s · ISO 100
+
+  - id: shutters
+    width: 2559
+    height: 2560
+    originalSize: 3455 × 3456 px
+    title: Open Shutters
+    date: "2016-07-17"
+    camera: Canon EOS 60D
+    exposure: 50 mm · f/1.4 · 1/2500 s · ISO 200
+
+  - id: broadway
+    width: 2560
+    height: 1440
+    originalSize: 3456 × 1944 px
+    title: Broadway
+    album: NYC 2016
+    location: New York City
+    date: "2016-08-07"
+    camera: Canon EOS 60D
+    exposure: 50 mm · f/1.4 · 1/500 s · ISO 320
+
+  - id: clearing
+    width: 1707
+    height: 2560
+    originalSize: 3456 × 5184 px
+    title: A Clearing
+
+  - id: red-door
+    width: 2560
+    height: 1707
+    originalSize: 5175 × 3450 px
+    title: Red Door
+    date: "2019-01-01"
+    camera: Canon EOS 60D
+    lens: EF 50mm f/1.4 USM
+    exposure: 50 mm · f/1.4 · 1/100 s · ISO 160
+
+  - id: shelter
+    width: 2560
+    height: 1707
+    originalSize: 6000 × 4000 px
+    title: Shelter
+    album: Clownfish
+    group: Clownfish
+    location: Nha Trang, Vietnam
+    date: "2019-07-17"
+    camera: Sony α6300
+    lens: 56mm F1.4 DC DN | Contemporary 018
+    exposure: 56 mm · f/2 · 1/320 s · ISO 640
+
+  - id: perch
+    width: 2560
+    height: 1707
+    originalSize: 6000 × 4000 px
+    title: The Perch
+    album: Birds
+    group: Birds
+    location: Vinpearl Land, Nha Trang
+    date: "2019-07-18"
+    camera: Sony α6300
+    lens: 56mm F1.4 DC DN | Contemporary 018
+    exposure: 56 mm · f/1.4 · 1/4000 s · ISO 100
+
+  - id: after-hours
+    width: 2560
+    height: 1440
+    originalSize: 5184 × 2916 px
+    title: After Hours
+
+  - id: painter
+    width: 1707
+    height: 2560
+    originalSize: 3456 × 5184 px
+    title: The Painter
+
+  - id: west-31st
+    width: 2560
+    height: 1440
+    originalSize: 3456 × 1944 px
+    title: West 31st Street
+    album: NYC 2016
+    location: New York City
+    date: "2016-08-07"
+    camera: Canon EOS 60D
+    exposure: 50 mm · f/1.4 · 1/500 s · ISO 320
+
+  - id: paper-trails
+    width: 2560
+    height: 1707
+    originalSize: 5184 × 3456 px
+    title: Paper Trails
+    date: "2018-05-19"
+    camera: Canon EOS 60D
+    lens: 17–70mm
+    exposure: 38 mm · f/4 · 1/250 s · ISO 100
+
+  - id: beaks
+    width: 1707
+    height: 2560
+    originalSize: 4000 × 6000 px
+    title: Beak to Beak
+    album: Birds
+    group: Birds
+    location: Vinpearl Land, Nha Trang
+    date: "2019-07-18"
+    camera: Sony α6300
+    lens: 56mm F1.4 DC DN | Contemporary 018
+    exposure: 56 mm · f/1.4 · 1/4000 s · ISO 100
+
+  - id: cabs
+    width: 2560
+    height: 1440
+    originalSize: 3456 × 1944 px
+    title: Yellow Cabs
+    album: NYC 2016
+    location: New York City
+    date: "2016-08-07"
+    camera: Canon EOS 60D
+    exposure: 18 mm · f/3.5 · 1/400 s · ISO 320
+
+  - id: tram-946
+    width: 1706
+    height: 2560
+    originalSize: 3383 × 5075 px
+    title: Tram 946
+    location: Richmond
+    date: "2018-12-04"
+    camera: Canon EOS 60D
+    lens: EF-S 18–135mm f/3.5–5.6 IS
+    exposure: 106 mm · f/10 · 1/500 s · ISO 100
+
+  - id: spruce
+    width: 2560
+    height: 1440
+    originalSize: 3456 × 1944 px
+    title: Silver Needles
+    date: "2016-08-05"
+    camera: Canon EOS 60D
+    exposure: 50 mm · f/1.4 · 1/1000 s · ISO 100
+
+  - id: in-tandem
+    width: 2560
+    height: 1707
+    originalSize: 6000 × 4000 px
+    title: In Tandem
+    album: Clownfish
+    group: Clownfish
+    location: Nha Trang, Vietnam
+    date: "2019-07-17"
+    camera: Sony α6300
+    lens: 56mm F1.4 DC DN | Contemporary 018
+    exposure: 56 mm · f/2.8 · 1/640 s · ISO 1600
+
+  - id: on-the-wire
+    width: 1707
+    height: 2560
+    originalSize: 3097 × 4645 px
+    title: On the Wire
+    album: Birds
+    group: Birds
+    date: "2018-03-11"
+    camera: Canon EOS 60D
+    lens: EF-S 18–135mm f/3.5–5.6 IS
+    exposure: 135 mm · f/5.6 · 1/100 s · ISO 320
+
+  - id: waterfront
+    width: 2560
+    height: 1440
+    originalSize: 4620 × 2598 px
+    title: Across the Water

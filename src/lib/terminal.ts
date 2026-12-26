@@ -1,8 +1,9 @@
 import { navigate } from "astro:transitions/client";
 import { waterfront } from "./waterfront";
 import { windows } from "./windows";
+import { gallery } from "./gallery";
 import { themePicker } from "./themePicker";
-import { Shell, parent, pretty, type Result } from "./sushiShell";
+import { Shell, galleryApp, parent, pretty, type Result } from "./sushiShell";
 
 export function initTerminal() {
   const one = <T extends HTMLElement = HTMLElement>(selector:string) => document.querySelector<T>(selector)!;
@@ -120,7 +121,7 @@ export function initTerminal() {
       for (const [i,more] of guides.entries()) {
         add(lines,"i","",i===guides.length-1 ? (more?"fork":"end") : more?"trunk":"");
       }
-      const symbol = add(row,"span",branch && !meta ? open?"▾":"▸":entry.kind==="bin"?"$":folder?"":"·","tree-symbol");
+      const symbol = add(row,"span",branch && !meta ? open?"▾":"▸":entry.kind==="bin"?"$":entry.kind==="app"?"▶":folder?"":"·","tree-symbol");
       symbol.setAttribute("aria-hidden","true");
       if (meta) {
         const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
@@ -132,7 +133,7 @@ export function initTerminal() {
         row.dataset.icon = meta.icon;
       }
       add(row,"b",path==="/"?"/":entry.name+(folder?"/":""));
-      const label = meta?.title ?? (path==="/" ? "root" : path==="/home" ? "~" : path==="/misc" ? "system" : entry.kind==="bin" ? "executable" : "");
+      const label = meta?.title ?? (path==="/" ? "root" : path==="/home" ? "~" : path==="/misc" ? "system" : entry.kind==="bin" ? "executable" : entry.kind==="app" ? entry.text : "");
       if (label) add(row,"span",label,"description");
       if (open) children.forEach((child,i)=>draw(child.path,[...guides,i<children.length-1]));
     }
@@ -170,7 +171,7 @@ export function initTerminal() {
     select(path);
     const target = parent(path)===sh.cwd ? f.name : pretty(path);
     if (f.kind==="bin") run("man "+f.name);
-    else if (f.kind==="file") run("open "+target);
+    else if (f.kind==="file" || f.kind==="app") run("open "+target);
     else if (path!==root || path!==sh.cwd) run("cd "+target);
     else {
       if (expanded.delete(path)) renderTree();
@@ -214,7 +215,7 @@ export function initTerminal() {
     const {mod} = desktop;
     for (const [combo,action] of [
       ["Ctrl+B","Then press an arrow to focus or Shift+arrow to move"],
-      ["Ctrl+D","Minimize the terminal"],
+      ["Ctrl+D","Close the focused app or minimize the terminal"],
       [mod+"+H/J/K/L","Focus left, down, up or right"],
       [mod+"+Shift+H/J/K/L","Move the focused tile in that direction"],
       [mod+"+Enter","Maximize or restore"],
@@ -246,6 +247,9 @@ export function initTerminal() {
     if (out.dim!==undefined) document.body.classList.toggle("mono",out.dim);
     one("[data-path]").textContent=one(".prompt em").textContent=pretty(sh.cwd);
     if (touch.matches) input.blur();
+    if (out.app===galleryApp) return desktop.open(galleryApp,gallery,{
+      title:"~/photography/"+galleryApp,icon:"camera",maximized:true
+    });
     if (out.tree) browse(out);
     else {
       directory.hidden=true;
@@ -350,7 +354,13 @@ export function initTerminal() {
       } else if (e.target!==input) input.focus({preventScroll:true});
     }
   },{signal});
-  browse();
-  suggest();
-  focus();
+  const app = new URLSearchParams(location.search).get("app");
+  if (app==="gallery" || app===galleryApp) {
+    run("cd ~/photography");
+    run("./"+galleryApp);
+  } else {
+    browse();
+    suggest();
+    focus();
+  }
 }

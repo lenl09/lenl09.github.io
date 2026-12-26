@@ -53,6 +53,26 @@ export const collections = {
     folders: defineCollection({ schema: section.extend({
         icon: z.string().default("folder"),
     }) }),
+    photography: defineCollection({
+        type: "data",
+        schema: z.object({
+            photos: z.array(z.object({
+                id: z.string().regex(/^[a-z0-9-]+$/),
+                width: z.number().positive(),
+                height: z.number().positive(),
+                originalSize: z.string().optional(),
+                title: z.string(),
+                caption: z.string().optional(),
+                album: z.string().optional(),
+                group: z.string().optional(),
+                location: z.string().optional(),
+                date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s => Number.isFinite(Date.parse(s))).optional(),
+                camera: z.string().optional(),
+                lens: z.string().optional(),
+                exposure: z.string().optional(),
+            })).min(1),
+        }),
+    }),
     cv: defineCollection({ schema: section }),
     updates: defineCollection({ schema: ordered.extend({ date: z.coerce.date() }) }),
     publications: defineCollection({ schema: resource.extend({

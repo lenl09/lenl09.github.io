@@ -2,6 +2,7 @@
 import { ViewTransitions } from "astro:transitions";
 import BaseHead from "../components/BaseHead.astro";
 import ThemePicker from "../components/ThemePicker.astro";
+import PhotoGallery from "../components/PhotoGallery.astro";
 import { sections } from "../lib/content";
 import { welcome } from "../lib/sushiShell";
 import "../styles/terminal.css";
@@ -121,6 +122,7 @@ const [greeting, commands, tiling, help] = welcome;
       <button id="wake" hidden><svg class="line-icon" aria-hidden="true"><use href="#shell"/></svg> Open terminal</button>
     </main>
     <ThemePicker />
+    <PhotoGallery />
     {folders.map(({slug, data, body, Content}) => (
       <template data-folder={slug} data-title={data.title} data-icon={data.icon} data-body={body.trim()}>
         <article class="readme"><Content /></article>

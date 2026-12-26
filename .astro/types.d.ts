@@ -418,7 +418,14 @@ declare module 'astro:content' {
 	};
 
 	type DataEntryMap = {
-		
+		"photography": {
+"gallery": {
+	id: "gallery";
+  collection: "photography";
+  data: InferEntrySchema<"photography">
+};
+};
+
 	};
 
 	type AnyEntryMap = ContentEntryMap & DataEntryMap;

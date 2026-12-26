@@ -1,0 +1,141 @@
+---
+import { getEntry } from "astro:content";
+import { frameDesigns, lighting, wallColors } from "../lib/galleryStyle";
+import "../styles/gallery.css";
+import "../styles/galleryStyle.css";
+
+const { data } = await getEntry("photography", "gallery");
+---
+<template id="photo-gallery" data-photos={JSON.stringify(data.photos)}>
+  <div class="photo-overview">
+    <div class="photo-heading">
+      <h1>Some of my photos</h1>
+      <div class="photo-filters" role="group" aria-label="Collections"></div>
+      <div class="display-tools">
+        <button type="button" class="photo-sort" data-tool="sort" value="gallery"
+          aria-label="Sort by date taken, Unsorted" title="Sort by date taken">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h8M3 12h8M3 18h8M18 5v14"/>
+            <path class="sort-up" d="m14 9 4-4 4 4"/>
+            <path class="sort-down" d="m14 15 4 4 4-4"/>
+          </svg>
+          <span>Unsorted</span>
+        </button>
+        <button data-tool="light" role="switch" aria-checked="true" aria-label="Gallery lighting" title="Gallery lighting (L)" aria-keyshortcuts="l">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg>
+          <i aria-hidden="true"></i>
+        </button>
+        <button data-tool="style" aria-label="Gallery style" title="Gallery style (S)" aria-controls="gallery-style" aria-expanded="false" aria-keyshortcuts="s">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 7h4m5 0h11M2 17h11m5 0h4"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+          </svg>
+          <span>Style</span>
+        </button>
+      </div>
+    </div>
+    <div class="photo-sheet" role="group" aria-label="All photos"></div>
+  </div>
+
+  <div class="photo-wall" hidden>
+    <div class="wall-tools">
+      <button data-tool="gallery" aria-label="Gallery" title="Gallery (G)" aria-keyshortcuts="g">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg>
+        <span>Gallery</span>
+      </button>
+      <button data-tool="group" hidden title="Back to group (Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="1"/><path d="M3 7v14h14"/></svg>
+        <span></span>
+      </button>
+      <span class="wall-number"></span>
+      <div class="display-tools">
+        <button data-tool="frame" aria-label="Frames" title="Frames (F)" aria-pressed="true" aria-keyshortcuts="f">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="1"/><path d="M6 8h12v8H6z"/></svg>
+          <span>Frames</span>
+        </button>
+      </div>
+    </div>
+    <div class="exhibit"><div class="print-space"></div></div>
+    <div class="label-stand">
+      <button data-tool="details" aria-label="Details" aria-expanded="false" aria-controls="print-details" aria-keyshortcuts="i">
+        <span class="label-paper" aria-hidden="true">
+          <span class="label-print">
+            <i></i><i></i>
+            <i></i><i></i><i></i><i></i>
+            <i></i>
+          </span>
+          <span class="label-foot">
+            <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9"/><path d="M10 9v5m0-9v.6"/></svg>
+            <span class="label-number"></span>
+            <span class="label-action"></span>
+          </span>
+        </span>
+      </button>
+      <aside id="print-details" class="museum-label" aria-label="Exhibition label" tabindex="0" hidden></aside>
+    </div>
+    <div class="wall-title" aria-live="polite" aria-atomic="true">
+      <h2></h2>
+      <p></p>
+    </div>
+    <button class="wall-arrow" data-tool="previous" aria-label="Previous" title="Previous (←)" aria-keyshortcuts="ArrowLeft">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
+    </button>
+    <button class="wall-arrow" data-tool="next" aria-label="Next" title="Next (→)" aria-keyshortcuts="ArrowRight">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <dialog class="photo-zoom" aria-label="Enlarged photograph">
+    <button aria-label="Zoom out" aria-keyshortcuts="Escape"
+      aria-description="Scroll or pinch to zoom, then drag to pan. Use plus and minus to zoom or zero to fit."></button>
+  </dialog>
+
+  <aside id="gallery-style" class="style-panel" aria-label="Gallery style" hidden>
+    <div class="style-title">
+      <h2>Gallery style</h2>
+      <button data-tool="reset-style" title="Restore the original gallery style">Reset</button>
+      <button data-tool="close-style" aria-label="Close style panel" title="Close (Esc)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+      </button>
+    </div>
+    <fieldset>
+      <legend>Frame</legend>
+      <div class="frame-choices">
+        {Object.entries(frameDesigns).map(([id,design])=>(
+          <label title={design.description}>
+            <input type="radio" name="frame" value={id} />
+            <span class="frame-sample" data-sample={id} aria-hidden="true">
+              <img src={"/photography/thumb/"+data.photos[0].id+".webp"} alt="" />
+            </span>
+            <span>{design.name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Wall color <span class="wall-name" aria-hidden="true"></span></legend>
+      <div class="wall-choices">
+        {Object.entries(wallColors).map(([name,hex])=>(
+          <label title={name}>
+            <input type="radio" name="wall" value={hex} aria-label={name} />
+            <span style={{ backgroundColor:hex }}></span>
+          </label>
+        ))}
+        <label title="Custom wall color" class="custom-wall">
+          <input type="color" name="wall" aria-label="Custom wall color" />
+          <span></span>
+        </label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Lighting</legend>
+      <div class="light-choices">
+        {Object.entries({...lighting,off:"Off"}).map(([id,name])=>(
+          <label>
+            <input type="radio" name="light" value={id} />
+            <span>{name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  </aside>
+</template>
