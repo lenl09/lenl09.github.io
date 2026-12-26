@@ -130,9 +130,7 @@ const [greeting, commands, tiling, help] = welcome;
     ))}
     <script>
       import { initTerminal } from "../lib/terminal";
-      document.addEventListener("astro:page-load", () => {
-        if (document.querySelector(".shell-window")) initTerminal();
-      });
+      document.addEventListener("astro:page-load", initTerminal);
     </script>
   </body>
 </html>

@@ -6,9 +6,11 @@ import { themePicker } from "./themePicker";
 import { Shell, galleryApp, parent, pretty, type Result } from "./sushiShell";
 
 export function initTerminal() {
+  const panel = document.querySelector<HTMLElement>(".shell-window");
+  // Repeated Astro page loads must not bind shortcuts to a second shell and tree.
+  if (!panel || panel.hasAttribute("data-terminal-ready")) return;
   const one = <T extends HTMLElement = HTMLElement>(selector:string) => document.querySelector<T>(selector)!;
   const workspace = one(".workspace");
-  const panel = one(".shell-window");
   const screen = one(".shell-window .screen");
   const directory = one("#directory");
   const result = one("#response");
@@ -52,6 +54,7 @@ export function initTerminal() {
   document.addEventListener("astro:before-swap",()=>{
     clearInterval(timer);
     controller.abort();
+    panel.removeAttribute("data-terminal-ready");
   },{once:true});
 
   function add<K extends keyof HTMLElementTagNameMap>(host:HTMLElement,tag:K,value="",style="") {
@@ -183,7 +186,10 @@ export function initTerminal() {
     const children = sh.children(selected,all);
     let next = i;
     if (key==="ArrowUp") next--;
-    if (key==="ArrowDown") next++;
+    if (key==="ArrowDown") {
+      if (rows.length===1 && rows[0].getAttribute("aria-expanded")==="false") expand(root);
+      next++;
+    }
     if (key==="Home") next=0;
     if (key==="End") next=rows.length-1;
     if (key==="ArrowLeft") {
@@ -363,4 +369,5 @@ export function initTerminal() {
     suggest();
     focus();
   }
+  panel.setAttribute("data-terminal-ready","");
 }
